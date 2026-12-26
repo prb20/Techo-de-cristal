@@ -403,12 +403,14 @@ function recibe(m){if(!m||typeof m!=='object'||!m.s||!Array.isArray(m.b))return;
  techo=t;save()}
 // con servidor propio: aviones, nubes, ubicación y mando con código
 let tA=0,tN=0,tU=0,es=null,sal='',post=0,pend=null;
+// las nubes las pide este aparato: el servicio limita por servidor y el del alojamiento gratuito es compartido
+const nubesDe=q=>fetch('https://api.open-meteo.com/v1/forecast?latitude='+S.lat.toFixed(2)+'&longitude='+S.lon.toFixed(2)+'&current=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m').then(x=>x.ok?x.json():Promise.reject()).then(({current:c})=>({total:c.cloud_cover,b:1-(1-c.cloud_cover_low/100)*(1-c.cloud_cover_mid/100),a:c.cloud_cover_high/100,v:Math.max(8,c.wind_speed_10m*1.5),d:c.wind_direction_10m})).catch(()=>fetch('/api/nubes'+q).then(x=>x.json()));
 function datos(ya){if(!API||!listo)return;const n=Date.now(),q='?lat='+S.lat+'&lon='+S.lon,la=S.lat,lo=S.lon,mio=()=>la===S.lat&&lo===S.lon;
  if(S.avi&&(ya||n-tA>7500)){tA=n;fetch('/api/aviones'+q).then(x=>x.json()).then(x=>{if(!mio()||!Array.isArray(x.av))return;const T=Date.now(),old=new Map(AV.map(o=>[o.id,o])),kx=111.32*Math.cos(S.lat*R);
    AV=x.av.map(v=>{const o=old.get(v.id)||{k:'av',real:1,id:v.id,ph:parseInt(v.id,16)%97||1},p=o.ts?avion(o,T-t00):null;Object.assign(o,{n:v.n,m:v.m,mat:v.mat,anno:v.anno,vv:v.vv,alt:v.alt,v:v.v,tr:v.tr,ts:T-v.hace*1000,tc:T,e0:(v.lon-S.lon)*kx,n0:(v.lat-S.lat)*111.32,de:0,dn:0});if(p){const w=avion(o,T-t00);o.de=p[0]-w[0];o.dn=p[1]-w[1]}return o});
    $('aviT').textContent='Ver aviones ('+AV.length+' cerca ahora)'}).catch(()=>{$('aviT').textContent='Ver aviones (sin datos ahora mismo)'})}
  if(S.aur==='real'&&(ya&&!aur||n-tU>6e5)){tU=n;fetch('/api/aurora'+q).then(x=>x.json()).then(x=>{if(!mio()||!isFinite(x.f))return;aur=x;$('aurT').textContent=x.f<.03?'Ahora no se ven auroras desde aquí.':'Hay auroras ahora: '+(x.f<.3?'débiles':x.f<.65?'moderadas':'fuertes')+'.'}).catch(()=>{tU=0;$('aurT').textContent='No llegan los datos de auroras.'})}
- if(S.nub==='real'&&(ya&&!nub||n-tN>6e5)){tN=n;fetch('/api/nubes'+q).then(x=>x.json()).then(x=>{if(!mio()||!isFinite(x.b))return;nub=x;nT=-1e9;$('nubT').hidden=false;$('nubT').textContent='Cielo cubierto ahora: '+num(x.total)+' %'}).catch(()=>{tN=0;$('nubT').hidden=false;$('nubT').textContent='No llegan los datos de nubes. Lo reintento solo.'})}}
+ if(S.nub==='real'&&(ya&&!nub||n-tN>6e5)){tN=n;nubesDe(q).then(x=>{if(!mio()||!isFinite(x.b))return;nub=x;nT=-1e9;$('nubT').hidden=false;$('nubT').textContent='Cielo cubierto ahora: '+num(x.total)+' %'}).catch(()=>{tN=0;$('nubT').hidden=false;$('nubT').textContent='No llegan los datos de nubes. Lo reintento solo.'})}}
 setInterval(()=>datos(0),4e3);
 // mientras esta pantalla esté abierta, el alojamiento gratuito no se duerme
 setInterval(()=>{if(API)fetch('/api/salud').catch(()=>{})},24e4);
