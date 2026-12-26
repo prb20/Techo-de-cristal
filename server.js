@@ -5,8 +5,8 @@ const ADSB = process.env.ADSB_URL || 'https://opendata.adsb.fi/api/v3';
 const RUTAS = process.env.RUTAS_URL || 'https://api.adsbdb.com/v0';
 const METEO = process.env.METEO_URL || 'https://api.open-meteo.com/v1/forecast';
 const AURORA = process.env.AURORA_URL || 'https://services.swpc.noaa.gov/json/ovation_aurora_latest.json';
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.csv': 'text/csv; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg' };
-const ARCHIVOS = new Set(['index.html', 'astronomy.js', 'qrcode.js', 'cielo.json', 'estrellas.csv', 'polvo.csv', 'satellite.min.js', 'luna.jpg', 'relieve.jpg', 'climas.png', ...['lluvia', 'lluvia2', 'lluvia3', 'lona', 'lona2', 'hojas', 'mar', 'mar2', 'mar3', 'lago', 'rio', 'rio2', 'rio3', 'cascada', 'hoguera', 'hoguera2', 'hoguera3', 'grillos', 'grillos2', 'grillos3', 'viento', 'arboles', 'ventisca', 'selva', 'selva2', 'selva3', 'pajaros', 'pajaros2', 'pajaros3', 'pajaros4', 'buho', 'lobo', 'ranas', 'truenos', 'ballena', 'gaviotas', 'carpintero', 'cuervos'].map(n => 'sonido/' + n + '.mp3')]);
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.csv': 'text/csv; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
+const ARCHIVOS = new Set(['index.html', 'astronomy.js', 'qrcode.js', 'cielo.json', 'estrellas.csv', 'polvo.csv', 'satellite.min.js', 'luna.jpg', 'relieve.jpg', 'climas.png', ...['figtree-latin-400', 'figtree-latin-600', 'b612-latin-400', 'b612-latin-700', 'marcellus-latin-400', 'alegreya-latin-500', 'space-grotesk-latin-500', 'space-grotesk-latin-700'].map(n => 'letras/' + n + '-normal.woff2'), ...['lluvia', 'lluvia2', 'lluvia3', 'lona', 'lona2', 'hojas', 'mar', 'mar2', 'mar3', 'lago', 'rio', 'rio2', 'rio3', 'cascada', 'hoguera', 'hoguera2', 'hoguera3', 'grillos', 'grillos2', 'grillos3', 'viento', 'arboles', 'ventisca', 'selva', 'selva2', 'selva3', 'pajaros', 'pajaros2', 'pajaros3', 'pajaros4', 'buho', 'lobo', 'ranas', 'truenos', 'ballena', 'gaviotas', 'carpintero', 'cuervos'].map(n => 'sonido/' + n + '.mp3')]);
 
 // caché en memoria: no repite consultas y comparte las que están en curso
 const cache = new Map();
@@ -34,7 +34,7 @@ const aviones = (lat, lon) => recuerda(`a${lat},${lon}`, 6000, () => enTurno(asy
     .slice(0, 80).map(a => ({
       id: String(a.hex || '').replace(/[^0-9a-f]/gi, '').slice(0, 8), n: String(a.flight || a.r || a.hex || '').trim().slice(0, 12),
       m: String(a.desc || a.t || '').slice(0, 40), lat: a.lat, lon: a.lon,
-      mat: String(a.r || '').slice(0, 12), anno: /^\d{4}$/.test(a.year) ? String(a.year) : '', vv: +(a.baro_rate ?? a.geom_rate ?? 0) * 0.00508,
+      mat: String(a.r || '').slice(0, 12), t: String(a.t || '').slice(0, 5), mil: a.dbFlags & 1 ? 1 : undefined, anno: /^\d{4}$/.test(a.year) ? String(a.year) : '', vv: +(a.baro_rate ?? a.geom_rate ?? 0) * 0.00508,
       alt: +(a.alt_baro ?? a.alt_geom) * 0.0003048, v: Math.round(a.gs * 1.852), tr: +(a.track ?? 0), hace: Math.min(60, +(a.seen_pos ?? 0))
     }));
   return { en, av };
@@ -71,13 +71,38 @@ const auroraMax = async () => {
   return b || {};
 };
 const intenta = async url => { try { return (await trae(url)).response || {}; } catch (e) { if (e.estado === 404 || e.estado === 400) return {}; throw e; } };
-const vuelo = (v, id) => recuerda(`v${v},${id}`, 3 * 3600e3, async () => {
-  const [r, a] = await Promise.all([v ? intenta(`${RUTAS}/callsign/${v}`) : {}, id ? intenta(`${RUTAS}/aircraft/${id}`) : {}]);
-  const f = r.flightroute, p = a.aircraft, s = x => x && (x.municipality || x.name) + (x.iata_code ? ` (${x.iata_code})` : ''), o = {};
-  if (f) { o.cia = f.airline?.name; o.vuelo = f.callsign_iata || f.callsign; if (f.origin && f.destination) { o.de = s(f.origin); o.a = s(f.destination); } }
-  if (p) { o.modelo = [p.manufacturer, p.type].filter(Boolean).join(' '); o.duenno = p.registered_owner; }
-  return o;
+// ruta y avión: varias fuentes; se elige la que encaja con dónde está y hacia dónde va
+const HEX = process.env.HEX_URL || 'https://hexdb.io/api/v1', VRS = process.env.VRS_URL || 'https://vrs-standing-data.adsb.lol/routes';
+const calla = p => p.catch(() => null), g2 = Math.PI / 180;
+const km = (a, b) => 12742 * Math.asin(Math.min(1, Math.sqrt(Math.sin((b.la - a.la) * g2 / 2) ** 2 + Math.cos(a.la * g2) * Math.cos(b.la * g2) * Math.sin((b.lo - a.lo) * g2 / 2) ** 2)));
+const rumbo = (a, b) => Math.atan2(Math.sin((b.lo - a.lo) * g2) * Math.cos(b.la * g2), Math.cos(a.la * g2) * Math.sin(b.la * g2) - Math.sin(a.la * g2) * Math.cos(b.la * g2) * Math.cos((b.lo - a.lo) * g2));
+const aeropuerto = c => recuerda('p' + c, 30 * 24 * 3600e3, async () => { const x = await trae(`${HEX}/airport/icao/${c}`); if (!isFinite(x.latitude)) throw new Error('sin aeropuerto'); return { c: x.airport.replace(/ (International )?Airport$/, ''), i: x.iata, la: x.latitude, lo: x.longitude }; });
+const rutas = v => recuerda('r' + v, 3 * 3600e3, async () => {
+  const [a, h, s] = await Promise.all([calla(intenta(`${RUTAS}/callsign/${v}`)), calla(trae(`${HEX}/route/icao/${v}`)), calla(trae(`${VRS}/${v.slice(0, 2)}/${v}.json`))]), l = [], f = a && a.flightroute, p = x => ({ c: x.municipality || x.name, i: x.iata_code, la: x.latitude, lo: x.longitude });
+  if (f && f.origin && f.destination) l.push([p(f.origin), p(f.destination)]);
+  if (s && s._airports) { const q = s._airports.map(k => ({ c: k.location || k.name, i: k.iata, la: k.lat, lo: k.lon })); for (let i = 0; i + 1 < q.length; i++) l.push([q[i], q[i + 1]]); }
+  if (h && /^[A-Z]{4}(-[A-Z]{4})+$/.test(h.route || '')) { const q = await Promise.all(h.route.split('-').map(c => calla(aeropuerto(c)))); for (let i = 0; i + 1 < q.length; i++) if (q[i] && q[i + 1]) l.push([q[i], q[i + 1]]); }
+  const n = {}; for (const r of l) for (const x of r) if (!n[x.i] || (x.c.length < n[x.i].length)) n[x.i] = x.c; for (const r of l) for (const x of r) x.c = n[x.i] || x.c;
+  if (!a && !h && !s) throw new Error('sin fuentes'); return { l, cia: f && f.airline && f.airline.name, vuelo: f && (f.callsign_iata || f.callsign) };
 });
+function encaja(l, y) {
+  if (!l.length) return null; if (!y) return { de: l[0][0], a: l[0][1] };
+  let b = null; for (const [i, r] of l.entries()) for (const q of [0, 1]) {
+    const [d, a] = q ? [r[1], r[0]] : r, D = km(d, a), x = km(y, d), z = km(y, a), des = (x + z - D) / (D + 80); let n = des * 3 + q * .55 + i * .08;
+    n += (1 - Math.cos(y.tr * g2 - rumbo(y, a))) * (y.al > 5 && z > 120 ? 1 : .25); if (y.al < 4.5) { if (y.vv > 2 && z < x && z < 90) n += 1.6; if (y.vv < -2 && x < z && x < 90) n += 1.6; }
+    if (y.al > 6 && x > 250 && z > 250 && Math.cos(y.tr * g2 - rumbo(y, a)) < 0) continue; // va hacia otro lado
+    if (!b || n < b.n) b = { n, de: d, a, p: q || des > .3 ? 1 : undefined, des };
+  }
+  return !b || b.des > .9 ? null : { de: b.de, a: b.a, p: b.p };
+}
+const avionF = id => recuerda('h' + id, 24 * 3600e3, async () => {
+  const [a, h] = await Promise.all([calla(intenta(`${RUTAS}/aircraft/${id}`)), calla(trae(`${HEX}/aircraft/${id}`))]), p = a && a.aircraft; if (!a && !h) throw new Error('sin fuentes');
+  return p ? { modelo: [p.manufacturer, p.type].filter(Boolean).join(' '), duenno: p.registered_owner } : h && h.Type ? { modelo: [h.Manufacturer, h.Type].filter(Boolean).join(' '), duenno: h.RegisteredOwners } : {};
+});
+const vuelo = async (v, id, y) => {
+  const [r, a] = await Promise.all([v ? calla(rutas(v)) : null, id ? calla(avionF(id)) : null]);
+  return { ...(a || {}), ...(r ? { cia: r.cia, vuelo: r.vuelo, f: 1, r: encaja(r.l, y) || undefined } : {}) };
+};
 
 // ——— espacio ———
 const TLE = process.env.TLE_URL || 'https://celestrak.org/NORAD/elements/gp.php';
@@ -145,7 +170,7 @@ const json = (res, x, n = 200) => { res.writeHead(n, { 'content-type': 'applicat
 const servidor = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x'), p = u.pathname;
-    if (p === '/api/salud') return json(res, { ok: true, version: 15 });
+    if (p === '/api/salud') return json(res, { ok: true, version: 16 });
     if (p === '/api/aurora-max') return json(res, await auroraMax());
     if (p === '/api/naves') return json(res, await naves());
     if (p === '/api/sondas') return json(res, await sondas());
@@ -158,7 +183,8 @@ const servidor = http.createServer(async (req, res) => {
     }
     if (p === '/api/vuelo') {
       const v = (u.searchParams.get('v') || '').toUpperCase(), id = (u.searchParams.get('id') || '').toUpperCase();
-      return json(res, await vuelo(/^[A-Z0-9]{3,8}$/.test(v) ? v : '', /^[A-F0-9]{6}$/.test(id) ? id : ''));
+      const n = k => parseFloat(u.searchParams.get(k)), y = { la: n('la'), lo: n('lo'), tr: n('tr') || 0, al: n('al') || 0, vv: n('vv') || 0 };
+      return json(res, await vuelo(/^[A-Z0-9]{3,8}$/.test(v) ? v : '', /^[A-F0-9]{6}$/.test(id) ? id : '', isFinite(y.la) && isFinite(y.lo) ? y : null));
     }
     const m = /^\/api\/sala\/([A-Z2-9]{4})(\/eventos)?$/.exec(p);
     if (m && m[2] && req.method === 'GET') {
