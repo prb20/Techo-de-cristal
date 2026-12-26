@@ -151,9 +151,9 @@ const colE=b=>b<-.1?['azul','azules']:b<.04?['blanca azulada']:b<.3?['blanca']:b
 // anchura en soles, a partir de la luz y el color
 const intE=(x,T)=>{let i=1;while(i<T.length-1&&T[i][0]<x)i++;const[a,b]=[T[i-1],T[i]],k=Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0])));return a[1]+(b[1]-a[1])*k};
 const anchoE=o=>{if(!o.lum||!isFinite(o.bv))return 0;const b=o.bv,T=b<-.08?intE(b,[[-.3,30000],[-.25,25000],[-.2,20000],[-.15,15500],[-.08,11500]]):4600*(1/(.92*b+1.7)+1/(.92*b+.62)),bc=intE(T,[[3300,-2],[3700,-1.4],[4000,-.9],[4500,-.5],[5000,-.28],[5772,-.08],[7000,0],[8500,-.05],[10000,-.3],[12000,-.7],[15000,-1.2],[20000,-2.1],[30000,-3]]);return Math.sqrt(o.lum*Math.pow(10,-.4*(bc+.08)))*Math.pow(5772/T,2)};
-function cienE(o){const L=[],r=anchoE(o),x=ECI[o.n]||'',c=isFinite(o.bv)?' '+colE(o.bv)[0]:'';if(r){const t=r>60&&o.lum>4e3?'Una supergigante'+c:r>7?'Una gigante'+c:r>.75&&r<1.35&&o.bv>.5&&o.bv<.78?'Una estrella muy parecida al Sol':'Una estrella'+c;if(!/^Una (super)?gigante/.test(x))L.push(t+(/ancha|lugar del Sol/.test(x)?'':r>2.6?', unas '+num(+r.toPrecision(r<10?1:2))+' veces más ancha que el Sol. Dentro cabrían unos '+num(+Math.pow(r,3).toPrecision(1))+' soles':r>1.5?', unas 2 veces más ancha que el Sol':r>1.2?', algo mayor que el Sol':r>.8?/parecida/.test(t)?'':', más o menos como el Sol':', más pequeña que el Sol'))}
- if(o.al)L.push('Está a '+num(o.al,o.al<30?1:0)+' años luz'+(o.al<9e2?': la luz que ves salió en el año '+(new Date().getFullYear()-Math.round(o.al)):''));if(x)L.push(x);const k=conBy[o.con];if(k)L.push('Constelación: '+k.es);return L}
-function cienC(c){const E=stars.filter(s=>s.con===c.id&&s.m<4.6),L=[],B=E[0],D=E.filter(s=>s.al&&s.al<4e3&&!/^\S+ .*(i|is|ae|um|us)$/.test(s.n)).sort((a,b)=>a.al-b.al);if(CCI[c.id])L.push(CCI[c.id]);if(B&&B.n)L.push('Su estrella más brillante: '+B.n);if(D.length>2&&D[0].al*2<D.at(-1).al)L.push('Sus estrellas no están juntas: '+D[0].n+' está a '+num(D[0].al)+' años luz y '+D.at(-1).n+', a '+num(D.at(-1).al));
+function cienE(o){const L=[],r=!o.n&&o.al>3e3?0:anchoE(o),x=ECI[o.n]||'',c=isFinite(o.bv)?' '+colE(o.bv)[0]:'';if(r){const t=r>60&&o.lum>4e3?'Una supergigante'+c:r>7?'Una gigante'+c:r>.75&&r<1.35&&o.bv>.5&&o.bv<.78?'Una estrella muy parecida al Sol':'Una estrella'+c;if(!/^Una (super)?gigante/.test(x))L.push(t+(/ancha|lugar del Sol/.test(x)?'':r>2.6?', unas '+num(+r.toPrecision(r<10?1:2))+' veces más ancha que el Sol. Dentro cabrían unos '+num(+Math.pow(r,3).toPrecision(1))+' soles':r>1.5?', unas 2 veces más ancha que el Sol':r>1.2?', algo mayor que el Sol':r>.8?/parecida/.test(t)?'':', más o menos como el Sol':', más pequeña que el Sol'))}
+ if(o.al)L.push('Está a '+num(o.al,o.al<30?1:0)+' años luz'+(o.al<9e2?': la luz que ves salió en el año '+(new Date().getFullYear()-Math.round(o.al)):''));else if(o.cat)L.push('Está tan lejos que su distancia no se ha medido bien');if(!r&&!x&&isFinite(o.bv))L.splice(0,0,'Una estrella '+colE(o.bv)[0]);if(x)L.push(x);if(!o.n){if(o.k==='es'&&!o.cat)L.push('Buscando su ficha…');else L.push(o.m>6.2?'Sin prismáticos no se ve':'Se ve a simple vista, lejos de la ciudad','No tiene nombre propio, solo su número de catálogo')}const k=conBy[o.con];if(k)L.push('Constelación: '+k.es);return L}
+function cienC(c){const E=stars.filter(s=>s.con===c.id&&s.m<4.6),L=[],B=E[0],D=E.filter(s=>s.n&&s.al&&s.al<4e3&&!/^\S+ .*(i|is|ae|um|us)$/.test(s.n)).sort((a,b)=>a.al-b.al);if(CCI[c.id])L.push(CCI[c.id]);if(B&&B.n)L.push('Su estrella más brillante: '+B.n);if(D.length>2&&D[0].al*2<D.at(-1).al)L.push('Sus estrellas no están juntas: '+D[0].n+' está a '+num(D[0].al)+' años luz y '+D.at(-1).n+', a '+num(D.at(-1).al));
  let v=[0,0,0];for(const l of c.l)for(const p of l)v=v.map((x,i)=>x+p[i]);v=norm(v);const ra=((Math.atan2(v[1],v[0])/R/15)+24)%24,de=Math.asin(v[2])/R,h=90-Math.abs(S.lat-de);if(h<5)L.push('Desde este sitio no llega a verse');else if(Math.abs(S.lat+de)>90&&S.lat*de>0)L.push('Desde este sitio se ve todas las noches del año');else L.push('Mejor época para verla de noche: '+new Date(2025,Math.floor(((2.7+(ra-10)/2)%12+12)%12),15).toLocaleString('es-ES',{month:'long'}));return L}
 const PLA={Mercurio:'El mensajero de los dioses, con alas en las sandalias, por lo deprisa que cruza el cielo: da la vuelta al Sol en 88 días. Recién nacido ya le robó las vacas a su hermano Apolo.',Venus:'La diosa del amor y la belleza, nacida de la espuma del mar. Es el lucero del alba y el de la tarde: los griegos creyeron al principio que eran dos distintos.',Marte:'El dios de la guerra, por su color de sangre. Sus dos lunas se llaman Miedo y Terror, como los hijos que lo acompañaban en la batalla. Para los romanos era el padre de Rómulo y Remo.',Júpiter:'El rey de los dioses, señor del rayo. Destronó a su padre, Saturno, y se repartió el mundo con sus hermanos: él se quedó con el cielo. Sus lunas llevan nombres de sus amores.',Saturno:'El dios de las cosechas, padre de Júpiter. Le anunciaron que un hijo lo destronaría y se los fue comiendo al nacer. Júpiter se salvó porque su madre lo escondió y le dio una piedra envuelta en pañales.',Luna:'Selene, que cada noche cruza el cielo en su carro. Bajaba a ver dormir a Endimión, el pastor del que se enamoró.',Sol:'Helios, que cada día cruza el cielo en un carro de fuego. Un día se lo dejó a su hijo Faetón, que no supo llevarlo y casi quema la Tierra. Zeus tuvo que derribarlo con un rayo.'};
 const TIPO={oc:'Cúmulo abierto',gc:'Cúmulo globular',snr:'Resto de supernova',s:'Galaxia espiral',e:'Galaxia elíptica',i:'Galaxia irregular',pn:'Nebulosa planetaria',rn:'Nebulosa de reflexión',sfr:'Nebulosa con estrellas naciendo',pos:'Grupo de estrellas'};
@@ -229,7 +229,11 @@ const ucv=document.createElement('canvas'),ux=ucv.getContext('2d');let ud=null,u
 const AC=[[98,40,220,130,0],[106,60,255,150,1],[122,62,255,148,.92],[145,80,225,150,.6],[172,130,140,175,.36],[205,205,70,150,.26],[245,205,45,120,.13],[285,170,40,120,0]],AN=22,AH=[...Array(AN)].map((_,i)=>{const al=98+187*Math.pow(i/(AN-1),1.35);let k=1;while(AC[k][0]<al&&k<AC.length-1)k++;const a=AC[k-1],b=AC[k],q=Math.min(1,(al-a[0])/(b[0]-a[0]));return[al,[1,2,3].map(n=>a[n]+(b[n]-a[n])*q),(a[4]+(b[4]-a[4])*q)*(.4+1.5*i/AN)*8/AN,187*1.35*Math.pow(Math.max(i,.6)/(AN-1),.35)/(AN-1)]});
 let pol=null,pcv=document.createElement('canvas'),pc2=document.createElement('canvas'),pj=0,pT=-1e9,pk='',pM=null,pp=0;
 const PC=[[176,204,255],[205,220,255],[238,240,255],[255,244,226],[255,226,184],[255,206,146],[255,184,112],[255,160,86],[255,136,66],[255,112,52]];
-function polvo(t){if(!pol){if(!pp){pp=1;fetch('polvo.csv').then(x=>x.text()).then(x=>{const l=x.trim().split('\n').slice(1),a=new Float32Array(l.length*5);l.forEach((r,i)=>{const[q,d,c,m]=r.split(','),v=vec(q/40,d/40);a.set([v[0],v[1],v[2],c,m],i*5)});pol=a}).catch(()=>{pp=0})}return}
+// fichas del polvo de estrellas: una línea por cada una, en el mismo orden
+let pf=null,pfp=0;const PO=new Map(),pideF=()=>{if(pf||pfp)return;pfp=1;fetch('fichas.csv').then(x=>x.ok?x.text():Promise.reject()).then(x=>{pf=x.trim().split('\n').slice(1);for(const o of PO.values())llenaP(o)}).catch(()=>{pfp=0})};
+const llenaP=o=>{const l=pf&&pf[o.j]&&pf[o.j].split(',');if(!l)return;o.cat=l[0]&&(isNaN(l[0])?l[0]:'HD '+l[0]);o.con=l[1];o.al=+l[2]||0;o.lum=+l[3]||0;o.bv=l[4]===''?NaN:+l[4];o.m=+l[5]||8;o.listo=1};
+const granoP=j=>{let o=PO.get(j);if(!o){if(!pol||j*5>=pol.length)return null;o={k:'es',i:'p'+j,j,v:[pol[j*5],pol[j*5+1],pol[j*5+2]],n:'',cat:'',con:'',al:0,lum:0,bv:NaN,m:8,me:9,k3:0,x:1,y:1};PO.set(j,o);llenaP(o);pideF()}return o};
+function polvo(t){if(!pol){if(!pp){pp=1;fetch('polvo.csv').then(x=>x.text()).then(x=>{const l=x.trim().split('\n').slice(1),a=new Float32Array(l.length*5);l.forEach((r,i)=>{const[q,d,c,m]=r.split(','),v=vec(q/40,d/40);a.set([v[0],v[1],v[2],c,m],i*5)});pol=a;pideF()}).catch(()=>{pp=0})}return}
  const mv=drag||arr||S.vel;if(gk!==pk||mv){pk=gk;pj=0;pM=null;pT=mv?1e15:t+200;if(pcv.width)pcv.width=0;return}
  if(pT===1e15)pT=t+200;if(!pM&&t>pT){pM=M;pj=0;pc2.width=W;pc2.height=H}
  if(!pM)return;const x=pc2.getContext('2d'),fin=Math.min(pol.length,pj+5*2600),m=pM,z=Math.min(1.7,Math.max(.8,1+zm()*.35));
@@ -308,9 +312,9 @@ let t00=Date.now();
 const az=e=>{const a=(Math.atan2(e[0],e[1])/R+360)%360;return['norte','noreste','este','sureste','sur','suroeste','oeste','noroeste'][Math.round(a/45)%8]};
 const alt=e=>Math.round(Math.asin(e[2])/R)+'° de altura, al '+az(e);
 const num=(x,d=0)=>x.toLocaleString('es-ES',{maximumFractionDigits:d});
-function info(o,p){if(o.k==='nv'||o.k==='so'||o.k==='co')return infoN(o,p);if(o.k==='av')return infoAv(o,p);if(p<2)return[o.n];
- const e=hor(o.v),L=[o.n];
- if(p>2){if(PLA[o.n]&&o.k!=='es')L.push(PLA[o.n]);else{const c=conBy[o.con];if(EST[o.n])L.push(EST[o.n]);if(c&&MITO[o.con])L.push(c.es+': '+MITO[o.con])}return L}
+function info(o,p){if(o.k==='nv'||o.k==='so'||o.k==='co')return infoN(o,p);if(o.k==='av')return infoAv(o,p);const tit=o.n||(o.cat?'Estrella '+o.cat:'Estrella');if(p<2)return[tit];
+ const e=hor(o.v),L=[tit];
+ if(p>2){if(PLA[o.n]&&o.k!=='es')L.push(PLA[o.n]);else{const c=conBy[o.con];if(EST[o.n])L.push(EST[o.n]);if(c&&MITO[o.con])L.push('Su constelación, '+c.es+': '+MITO[o.con])}return L}
  if(o.k==='es')return L.concat(cienE(o));
  if(o.k==='pl'){L.push(PCI[o.n]||'Planeta','Ahora está a '+num(o.d*149.6)+' millones de km: su luz tarda '+num(o.d*8.317)+' minutos')}
  if(o.k==='sol'){L.push('Una estrella mediana, 109 veces más ancha que la Tierra: dentro cabría más de un millón de Tierras.','Está a unos 150 millones de km: su luz tarda 8 minutos en llegar','Tiene 4.600 millones de años y va por la mitad de su vida');const ob=new Astronomy.Observer(S.lat,S.lon,0),f=(d,l)=>{const x=Astronomy.SearchRiseSet('Sun',ob,d,now(),1.2);if(x)L.push(l+x.date.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}))};f(-1,'Se pone a las ');f(1,'Vuelve a salir a las ')}
@@ -532,13 +536,17 @@ function toque(px,py){const x=px*dpr,y=py*dpr,t=performance.now();let b=null,bd=
  const pr=(o,w,ra)=>{if(!(o.x>0))return;const[X,Y]=visto(o),d=Math.max(0,Math.hypot(X-x,Y-y)-(ra||0));if(d>(mueve(o)?28:25)*dpr||d-w*dpr>=bd)return;const e=inv(o.x,o.y);if(e[2]<crestaE(e))return;bd=d-w*dpr;bD=d;b=o};
  if(S.avi&&!lejos()&&S.avd!=='nunca')AV.forEach(o=>pr(o,13));if(S.nes!=='nunca'){pl.forEach(o=>o.e&&o.e[2]>0&&(!C||o.m+C.m*.8<6)&&pr(o,14));if(API)NV.forEach(o=>pr(o,5));if(API)SO.forEach(o=>pr(o,4));if(S.fug)CO.forEach(o=>pr(o,5));if(C&&sol.x)pr(sol,6,rs());if(moon&&moon.e&&moon.e[2]>0)pr(moon,6,rl());
  for(const s of dso){if(!s.e||s.e[2]<0||s.m-zm()*1.6+(C?C.m:0)>6.8)continue;const q=proy(s.e);if(q){s.x=q[0];s.y=q[1];pr(s,0)}}
- for(const s of stars){if(s.m-zm()+(C?C.m:0)>5.6)break;if(s.n)pr(s,Math.max(0,Math.min(4.5,4.6-s.me))*3.2)}}
+ for(const s of stars){if(s.m>7.4)break;if(s.x>0&&s.me+(C?C.m:0)<6.9)pr(s,Math.max(0,Math.min(14,(7-s.me)*2.3)))}
+ // el polvo de estrellas de Relajación también son estrellas reales
+ if(S.look==='relax'&&S.es2&&S.pol>0&&pol&&pcv.width&&!drag){let q=-1,qd=20*dpr;const w0=inv(x,y),m=M,co=Math.cos(Math.min(1.2,40*dpr/sc));for(let k=0;k<pol.length;k+=5){const a=pol[k],b1=pol[k+1],c=pol[k+2],e2=m[0][2]*a+m[1][2]*b1+m[2][2]*c;if(e2<.03)continue;const e0=-(m[0][1]*a+m[1][1]*b1+m[2][1]*c),e1=m[0][0]*a+m[1][0]*b1+m[2][0]*c;if(e0*w0[0]+e1*w0[1]+e2*w0[2]<co)continue;const z=proy([e0,e1,e2]);if(!z)continue;const d=Math.hypot(z[0]+bx*.12-x,z[1]+by*.12-y);if(d<qd){qd=d;q=k/5}}
+  if(q>=0){const o=granoP(q),e=hor(o.v),z=proy(e);if(z){o.x=z[0];o.y=z[1];pr(o,-3)}}}}
  // si el dedo cae sobre la línea de una constelación y el astro queda aparte, manda la constelación
- if(b&&!sel&&bD>15*dpr&&!(S.lin==='nunca'&&S.ncon==='nunca')){masCerca(x,y);if(dLin<bD-8*dpr)b=null}
+ if(b&&!sel&&!(S.lin==='nunca'&&S.ncon==='nunca')&&(bD>15*dpr||(S.lin==='siempre'&&b.k==='es'&&!b.n))){masCerca(x,y);if(dLin<(bD>15*dpr?bD-8*dpr:9*dpr))b=null}
  // con algo abierto: tocar cerca de lo mismo, o su texto, avanza; tocar una nave, un planeta o la Luna salta a ellos; en otro sitio, cierra
  const enC=caja&&x>caja[0]&&x<caja[0]+caja[2]&&y>caja[1]&&y<caja[1]+caja[3],fu=o=>o&&['av','nv','so','co','pl','luna','sol'].includes(o.k),ig=(a,c)=>String(llave(a))===String(llave(c));
- if(sel){const o=sel.o,[oX,oY]=o.x>0?visto(o):[-1e9,0],d=Math.max(0,Math.hypot(oX-x,oY-y)-(o.k==='luna'?rl():o.k==='sol'?rs():0)),otro=fu(b)&&!ig(b,o)&&d>bD;if(!otro&&(enC||d<(mueve(o)?42:36)*dpr)){const p=sel.p+1;if(p>(['ds','so','co'].includes(o.k)?2:3)){sel=selC=null;caja=null;return}sel={o,t:t-400,p};if(selC)selC={c:selC.c,t:sel.t,p:1};return}if(!otro){sel=selC=null;caja=null;return}}
- else if(selC){if(!fu(b)){if(enC||masCerca(x,y)===selC.c){const p=selC.p+1;if(p>3){selC=null;caja=null}else selC={c:selC.c,t:t-400,p}}else{selC=null;caja=null}return}}
+ const clara=b&&b.k==='es'&&b.j===undefined&&bD<12*dpr;
+ if(sel){const o=sel.o,[oX,oY]=o.x>0?visto(o):[-1e9,0],d=Math.max(0,Math.hypot(oX-x,oY-y)-(o.k==='luna'?rl():o.k==='sol'?rs():0)),otro=b&&(fu(b)||(!enC&&clara&&d>36*dpr))&&!ig(b,o)&&d>bD;if(!otro&&(enC||d<(mueve(o)?42:36)*dpr)){const p=sel.p+1;if(p>(['ds','so','co'].includes(o.k)?2:3)){sel=selC=null;caja=null;return}sel={o,t:t-400,p};if(selC)selC={c:selC.c,t:sel.t,p:1};return}if(!otro){sel=selC=null;caja=null;return}}
+ else if(selC){if(!fu(b)&&!(clara&&!enC)){if(enC||masCerca(x,y)===selC.c){const p=selC.p+1;if(p>3){selC=null;caja=null}else selC={c:selC.c,t:t-400,p}}else{selC=null;caja=null}return}}
  if(b){sel={o:b,t,p:1};selC=b.con&&conBy[b.con]?{c:conBy[b.con],t,p:1}:null;return}
  sel=null;if(S.lin==='nunca'&&S.ncon==='nunca'){selC=null;return}const c0=masCerca(x,y);selC=c0?{c:c0,t,p:1}:null}
 // gestos: arrastrar, pellizcar, tocar
@@ -697,7 +705,7 @@ function apagado(t){let o=0;if(techo){o=1-S.bri;if(+S.apa)o=Math.max(o,Math.min(
 // mando: el móvil publica su estado y la pantalla del techo lo copia
 let sala=null,ult='',tul=0;
 const llave=o=>o&&[o.k,o.k==='es'?o.i:o.k==='ds'||o.k==='nv'||o.k==='so'?o.id:o.n];
-const busca=k=>!Array.isArray(k)?null:k[0]==='es'?stars[k[1]]:k[0]==='ds'?dso.find(o=>o.id===k[1]):k[0]==='pl'?pl.find(o=>o.n===k[1]):k[0]==='av'?AV.find(o=>o.n===k[1]):k[0]==='nv'?NV.find(o=>o.id===k[1]):k[0]==='so'?SO.find(o=>o.id===k[1]):k[0]==='co'?CO.find(o=>o.n===k[1]):k[0]==='luna'?moon:k[0]==='sol'?sol:null;
+const busca=k=>!Array.isArray(k)?null:k[0]==='es'?(typeof k[1]==='string'?granoP(+k[1].slice(1)):stars[k[1]]):k[0]==='ds'?dso.find(o=>o.id===k[1]):k[0]==='pl'?pl.find(o=>o.n===k[1]):k[0]==='av'?AV.find(o=>o.n===k[1]):k[0]==='nv'?NV.find(o=>o.id===k[1]):k[0]==='so'?SO.find(o=>o.id===k[1]):k[0]==='co'?CO.find(o=>o.n===k[1]):k[0]==='luna'?moon:k[0]==='sol'?sol:null;
 const CL=['lat','lon','n','lin','ncon','nes','avd','fov','giro','dh','dest','via','card','avi','apa','bri','nub','vel','tv','prof','tono','look','dia','aur','pol','fug','es1','es2','naE','naS','naO','son','vol','mz','mut','bor'];
 function envia(){if(!sala||techo||!listo)return;const n=performance.now();if(n-tul<80)return;const j=JSON.stringify({s:Object.fromEntries(CL.map(k=>[k,S[k]])),b:[f,r,u].map(v=>v.map(x=>+x.toFixed(5))),t0:t00,sel:sel&&[llave(sel.o),sel.p,Math.round(sel.t)],con:selC&&[selC.c.id,selC.p,Math.round(selC.t)]});if(j===ult)return;ult=j;tul=n;sala.presence({mando:JSON.parse(j)}).catch(()=>{})}
 let vs='',vc='',tvL=0;
@@ -707,7 +715,7 @@ function recibe(m){if(!m||typeof m!=='object'||!m.s||!Array.isArray(m.b))return;
  if(m.b.length===3&&m.b.every(v=>Array.isArray(v)&&v.length===3&&v.every(isFinite)))[f,r,u]=m.b;
  if(isFinite(m.t0))t00=m.t0;esc();if(luga){dirty='t';nub=null;aur=null;if(API)AV=[]}if(luga||A.nub!==nubE){nubE=A.nub;datos(1)}
  const a=JSON.stringify(m.sel||0),b=JSON.stringify(m.con||0);
- if(a!==vs){vs=a;const o=m.sel&&busca(m.sel[0]);sel=o?{o,p:+m.sel[1]||1,t}:null}
+ if(a!==vs){vs=a;const o=m.sel&&busca(m.sel[0]);sel=o?{o,p:+m.sel[1]||1,t}:null;if(!o&&m.sel&&m.sel[0][0]==='es'){vs='';polvo(t)}}
  if(b!==vc){vc=b;const c=m.con&&conBy[m.con[0]];selC=c?{c,p:+m.con[1]||1,t}:null}
  techo=t;save()}
 // con servidor propio: aviones, nubes, ubicación y mando con código
@@ -746,7 +754,7 @@ Promise.all([fetch('estrellas.csv').then(x=>x.text()),fetch('cielo.json').then(x
  for(const o of b){if(o.t==='con'){o.l=o.l.map(l=>l.map(p=>vec(...p)));con.push(o);conBy[o.id]=o}
   else if(o.t==='dso'){const d=String(o.dim).split('x').map(Number),q=d[0]||5;dso.push({k:'ds',id:o.id,n:DN[o.id]||o.id,ti:o.k,m:+o.mag,v:vec(...o.p),r:q/60*R/2,f:d[1]?Math.max(.3,d[1]/q):1})}
   else via.push({v:vec(...o.p),a:[0,.03,.095,.17,.22,.25][o.n]*2.4*Math.pow(.55*toma(o.p[0]*3.1+40,o.p[1]*3.1+200)+.45*toma(o.p[0]*9.3,o.p[1]*9.3+90),1.7),w:o.n>2,s:.75+Math.random()*.6})}
- stars=csv(a).map((l,i)=>({k:'es',v:vec(+l[0],+l[1]),m:+l[2],c:ci(+l[3]),bv:l[3]===''?NaN:+l[3],n:l[4]||(l[5]&&conBy[l[6]]?(isNaN(l[5])?l[5]:l[5])+' '+conBy[l[6]].gen:''),con:l[6],al:+l[7]||0,lum:+l[8]||0,k3:l[7]?Math.max(0,Math.min(1,1-Math.log10(+l[7]/8)/2.3)):0,i,x:-1}));
+ stars=csv(a).map((l,i)=>({k:'es',v:vec(+l[0],+l[1]),m:+l[2],c:ci(+l[3]),bv:l[3]===''?NaN:+l[3],n:l[4]||(l[5]&&conBy[l[6]]?(isNaN(l[5])?l[5]:l[5])+' '+conBy[l[6]].gen:''),con:l[6],cat:l[9]||'',al:+l[7]||0,lum:+l[8]||0,k3:l[7]?Math.max(0,Math.min(1,1-Math.log10(+l[7]/8)/2.3)):0,i,x:-1}));
  dirty='t';requestAnimationFrame(frame)}).catch(()=>{$('ini').hidden=true;$('lugar').textContent='No se ha podido cargar el cielo';$('hora').textContent='Recarga la página para volver a intentarlo.'});
 }
 </script></body></html>
