@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: techo-de-cristal
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /api/salud
