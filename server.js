@@ -5,8 +5,8 @@ const ADSB = process.env.ADSB_URL || 'https://opendata.adsb.fi/api/v3';
 const RUTAS = process.env.RUTAS_URL || 'https://api.adsbdb.com/v0';
 const METEO = process.env.METEO_URL || 'https://api.open-meteo.com/v1/forecast';
 const AURORA = process.env.AURORA_URL || 'https://services.swpc.noaa.gov/json/ovation_aurora_latest.json';
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.csv': 'text/csv; charset=utf-8' };
-const ARCHIVOS = new Set(['index.html', 'astronomy.js', 'qrcode.js', 'cielo.json', 'estrellas.csv', 'polvo.csv']);
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.csv': 'text/csv; charset=utf-8', '.jpg': 'image/jpeg' };
+const ARCHIVOS = new Set(['index.html', 'astronomy.js', 'qrcode.js', 'cielo.json', 'estrellas.csv', 'polvo.csv', 'satellite.min.js', 'luna.jpg', 'relieve.jpg']);
 
 // caché en memoria: no repite consultas y comparte las que están en curso
 const cache = new Map();
@@ -19,10 +19,10 @@ function recuerda(clave, ms, pedir) {
   p.catch(() => cache.set(clave, { p, hasta: Date.now() + 5000 }));
   return p;
 }
-async function trae(url) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(9000), headers: { 'user-agent': 'techo-de-cristal (uso personal)' } });
+async function trae(url, como = 'json', ms = 9000) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'user-agent': 'techo-de-cristal (uso personal)' } });
   if (!r.ok) { const e = new Error('HTTP ' + r.status); e.estado = r.status; throw e; }
-  return r.json();
+  return r[como]();
 }
 // adsb.fi admite una consulta por segundo
 let turno = Promise.resolve();
@@ -68,6 +68,55 @@ const vuelo = (v, id) => recuerda(`v${v},${id}`, 3 * 3600e3, async () => {
   return o;
 });
 
+// ——— espacio ———
+const TLE = process.env.TLE_URL || 'https://celestrak.org/NORAD/elements/gp.php';
+const JPL = process.env.JPL_URL || 'https://ssd.jpl.nasa.gov/api/horizons.api';
+const COMETAS = process.env.COMETAS_URL || 'https://www.minorplanetcenter.net/iau/Ephemerides/Comets/Soft00Cmt.txt';
+const SOL = process.env.SOL_URL || 'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_HMIIC.jpg';
+const H = 3600e3, pausa = ms => new Promise(r => setTimeout(r, ms));
+const SAT = new Set([25544, 48274, 20580, 25867, 25989, 33053, 38358, 49954, 36395, 25994, 27424, 39084, 49260, 40697, 54743]);
+// CelesTrak pide descargar cada grupo como mucho cada dos horas; si un grupo falla se conserva el anterior
+const grupos = new Map();
+const naves = () => recuerda('naves', 4 * H, async () => {
+  for (const q of ['GROUP=stations', 'GROUP=visual', 'GROUP=science', 'GROUP=resource', 'CATNR=54743']) {
+    try {
+      const l = (await trae(`${TLE}?${q}&FORMAT=tle`, 'text', 15000)).split(/\r?\n/).map(x => x.trimEnd()), o = [];
+      for (let i = 0; i < l.length; i++) if (/^1 \d{5}/.test(l[i]) && /^2 /.test(l[i + 1] || '')) {
+        const id = +l[i].slice(2, 7); if (SAT.has(id) || q === 'GROUP=visual') o.push([id, l[i], l[i + 1], (l[i - 1] || '').trim().slice(0, 30)]);
+      }
+      if (o.length) grupos.set(q, o); else throw new Error('sin órbitas');
+    } catch (e) { console.error('naves', q, e.message); }
+  }
+  const m = new Map(); for (const g of grupos.values()) for (const s of g) if (!m.has(s[0])) m.set(s[0], s);
+  if (!m.size) throw new Error('sin órbitas'); return { n: [...m.values()] };
+});
+// posición de cada sonda vista desde la Tierra, un punto por día; el JPL pide las consultas de una en una
+const sondas = () => recuerda('sondas', 12 * H, async () => {
+  const d = new Date(Date.now() - 24 * H), f = x => x.toISOString().slice(0, 10), t0 = Date.parse(f(d)), fin = f(new Date(t0 + 5 * 24 * H)), s = [];
+  for (const id of [31, 32, 98, 23, 170, 96, 159, 28, 255, 49, 91]) {
+    try {
+      const u = `${JPL}?format=json&COMMAND='-${id}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&START_TIME='${f(d)}'&STOP_TIME='${fin}'&STEP_SIZE='1d'&QUANTITIES='1,20'&ANG_FORMAT='DEG'&CSV_FORMAT='YES'`;
+      const r = (await trae(u, 'json', 15000)).result || '', m = r.match(/\$\$SOE\s*\n([\s\S]*?)\$\$EOE/);
+      const p = m && m[1].trim().split('\n').map(l => l.split(',').slice(3, 6).map(Number)); if (p && p.length > 1 && p.every(x => x.every(isFinite))) s.push({ id, f: p }); else throw new Error('sin datos');
+    } catch (e) { console.error('sonda', id, e.message); }
+    await pausa(150);
+  }
+  if (!s.length) throw new Error('sin sondas'); return { t0, s };
+});
+// elementos orbitales de los cometas que podrían llegar a brillar
+const cometas = () => recuerda('cometas', 12 * H, async () => {
+  const c = [];
+  for (const l of (await trae(COMETAS, 'text', 20000)).split(/\r?\n/)) {
+    const m = l.match(/^.{5,14}?\s(\d{4})\s+(\d\d)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+\d{8}\s+(-?[\d.]+)\s+([\d.]+)\s+(.*)$/); if (!m) continue;
+    const [a, me, dd, q, e, w, O, i, h, k] = m.slice(1, 11).map(Number), T = Date.UTC(a, me - 1, 1) + (dd - 1) * 24 * H;
+    if (Math.abs(T - Date.now()) > 420 * 24 * H || q > 4) continue;
+    if (h + 5 * Math.log10(Math.max(0.15, Math.abs(q - 1))) + 2.5 * k * Math.log10(q) > 10) continue;
+    c.push({ n: m[11].split(/\s{2,}/)[0].trim().slice(0, 40), T, q, e, w, O, i, H: h, k });
+  }
+  return { c };
+});
+const sol = () => recuerda('sol', H, async () => Buffer.from(await trae(SOL, 'arrayBuffer', 15000)));
+
 // salas: el móvil escribe, las pantallas del techo escuchan
 const salas = new Map();
 const sala = c => { let s = salas.get(c); if (!s) { if (salas.size >= 500) return null; salas.set(c, s = { techos: new Set(), ult: null, t: 0 }); } s.t = Date.now(); return s; };
@@ -78,7 +127,11 @@ const json = (res, x, n = 200) => { res.writeHead(n, { 'content-type': 'applicat
 const servidor = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x'), p = u.pathname;
-    if (p === '/api/salud') return json(res, { ok: true, version: 5 });
+    if (p === '/api/salud') return json(res, { ok: true, version: 6 });
+    if (p === '/api/naves') return json(res, await naves());
+    if (p === '/api/sondas') return json(res, await sondas());
+    if (p === '/api/cometas') return json(res, await cometas());
+    if (p === '/api/sol') { const b = await sol(); res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=1800' }); return res.end(b); }
     if (p === '/api/aviones' || p === '/api/nubes' || p === '/api/aurora') {
       const a = u.searchParams.get('lat'), b = u.searchParams.get('lon'), lat = Number(a), lon = Number(b);
       if (!a || !b || !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return json(res, { error: 'coordenadas' }, 400);
