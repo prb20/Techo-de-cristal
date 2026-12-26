@@ -104,6 +104,35 @@ const vuelo = async (v, id, y) => {
   return { ...(a || {}), ...(r ? { cia: r.cia, vuelo: r.vuelo, f: 1, r: encaja(r.l, y) || undefined } : {}) };
 };
 
+// ——— horizonte: perfil del terreno real alrededor del sitio, en grados sobre el horizonte ———
+const zlib = require('zlib'), RELIEVE = process.env.RELIEVE_URL || 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
+function alturas(b) { // PNG de 8 bits → metros
+  let p = 8, w = 0, h = 0, n = 3; const d = [];
+  while (p < b.length) { const l = b.readUInt32BE(p), t = b.toString('latin1', p + 4, p + 8); if (t === 'IHDR') { w = b.readUInt32BE(p + 8); h = b.readUInt32BE(p + 12); if (b[p + 16] !== 8 || b[p + 20] || ![2, 6].includes(b[p + 17])) throw new Error('png'); n = b[p + 17] === 6 ? 4 : 3; } else if (t === 'IDAT') d.push(b.subarray(p + 8, p + 8 + l)); p += 12 + l; }
+  const z = zlib.inflateSync(Buffer.concat(d)), s = w * n, o = Buffer.alloc(s * h), r = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) { const f = z[y * (s + 1)]; for (let x = 0; x < s; x++) {
+    const v = z[y * (s + 1) + 1 + x], i = y * s + x, a = x >= n ? o[i - n] : 0, c = y ? o[i - s] : 0, e = y && x >= n ? o[i - s - n] : 0; let q = 0;
+    if (f === 1) q = a; else if (f === 2) q = c; else if (f === 3) q = (a + c) >> 1; else if (f === 4) { const g = a + c - e, A = Math.abs(g - a), B = Math.abs(g - c), D = Math.abs(g - e); q = A <= B && A <= D ? a : B <= D ? c : e; }
+    o[i] = v + q; } }
+  for (let i = 0; i < r.length; i++) r[i] = o[i * n] * 256 + o[i * n + 1] + o[i * n + 2] / 256 - 32768;
+  return { w, r };
+}
+async function mapa(lat, lon, km) {
+  const z = Math.max(1, Math.min(13, Math.floor(Math.log2(40075 * Math.cos(lat * g2) / km)))), N = 2 ** z, X = (lon + 180) / 360 * N, Y = (1 - Math.asinh(Math.tan(lat * g2)) / Math.PI) / 2 * N, x0 = Math.floor(X) - 1, y0 = Math.floor(Y) - 1;
+  const t = await Promise.all([...Array(9)].map((_, i) => { const x = ((x0 + i % 3) % N + N) % N, y = y0 + (i / 3 | 0); return y < 0 || y >= N ? null : trae(`${RELIEVE}/${z}/${x}/${y}.png`, 'arrayBuffer', 15000).then(b => alturas(Buffer.from(b))); }));
+  const px = (i, j) => { const q = t[Math.min(2, Math.max(0, j >> 8)) * 3 + Math.min(2, Math.max(0, i >> 8))]; return q ? q.r[(j & 255) * 256 + (i & 255)] : 0; };
+  return (la, lo) => { const a = ((lo + 180) / 360 * N - x0) * 256 - .5, b = ((1 - Math.asinh(Math.tan(la * g2)) / Math.PI) / 2 * N - y0) * 256 - .5, i = Math.floor(a), j = Math.floor(b), u = a - i, w = b - j; return (px(i, j) * (1 - u) + px(i + 1, j) * u) * (1 - w) + (px(i, j + 1) * (1 - u) + px(i + 1, j + 1) * u) * w; };
+}
+const horizonte = (lat, lon) => recuerda(`z${lat},${lon}`, 30 * 24 * 3600e3, async () => {
+  const la = Math.max(-84, Math.min(84, +lat)), lo = +lon, P = [['n', .3, 6, .03], ['m', 6, 28, .12], ['f', 28, 110, .45]], o = {}, c = Math.cos(la * g2); let suelo = null;
+  for (const [k, a, b, p] of P) { // de uno en uno, para no llenar la memoria
+    const m = await mapa(la, lo, b); if (suelo === null) { suelo = m(la, lo); if (suelo < 0 && suelo > -450 && m(la + .01, lo) < 0 && m(la - .01, lo) < 0 && suelo < -1) suelo = 0; }
+    const l = []; for (let i = 0; i < 720; i++) { const s = Math.sin(i / 2 * g2), n = Math.cos(i / 2 * g2); let x = 0; for (let d = a; d < b; d += p) { const h = Math.max(0, m(la + d * n / 111.2, lo + d * s / (111.2 * c))); x = Math.max(x, (h - suelo - 5 - d * d / 14.87 * 1) / (d * 1000)); } l.push(Math.round(Math.atan(x) / g2 * 100)); }
+    o[k] = l;
+  }
+  return { suelo: Math.round(suelo), ...o };
+});
+
 // ——— espacio ———
 const TLE = process.env.TLE_URL || 'https://celestrak.org/NORAD/elements/gp.php';
 const TLE2 = process.env.TLE2_URL || 'https://tle.ivanstanojevic.me/api/tle';
@@ -170,15 +199,16 @@ const json = (res, x, n = 200) => { res.writeHead(n, { 'content-type': 'applicat
 const servidor = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x'), p = u.pathname;
-    if (p === '/api/salud') return json(res, { ok: true, version: 17 });
+    if (p === '/api/salud') return json(res, { ok: true, version: 18 });
     if (p === '/api/aurora-max') return json(res, await auroraMax());
     if (p === '/api/naves') return json(res, await naves());
     if (p === '/api/sondas') return json(res, await sondas());
     if (p === '/api/cometas') return json(res, await cometas());
     if (p === '/api/sol') { const b = await sol(); res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=1800' }); return res.end(b); }
-    if (p === '/api/aviones' || p === '/api/nubes' || p === '/api/aurora') {
+    if (p === '/api/aviones' || p === '/api/horizonte' || p === '/api/nubes' || p === '/api/aurora') {
       const a = u.searchParams.get('lat'), b = u.searchParams.get('lon'), lat = Number(a), lon = Number(b);
       if (!a || !b || !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return json(res, { error: 'coordenadas' }, 400);
+      if (p === '/api/horizonte') return json(res, await horizonte(lat.toFixed(3), lon.toFixed(3)));
       return json(res, await (p === '/api/nubes' ? nubes : p === '/api/aurora' ? aurora : aviones)(lat.toFixed(2), lon.toFixed(2)));
     }
     if (p === '/api/vuelo') {

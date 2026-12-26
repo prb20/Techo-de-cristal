@@ -16,7 +16,7 @@ button[aria-pressed=true]{background:var(--on);color:#15130f;border-color:var(--
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 #borde{position:fixed;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,#000,transparent 7%,transparent 93%,#000),linear-gradient(#000,transparent 11%,transparent 89%,#000)}
-.techo #borde{opacity:1}[data-look=relax].techo #borde{background:linear-gradient(90deg,#000,rgba(0,0,0,.72) 3%,rgba(0,0,0,.3) 8%,transparent 15%,transparent 85%,rgba(0,0,0,.3) 92%,rgba(0,0,0,.72) 97%,#000),linear-gradient(#000,rgba(0,0,0,.72) 4%,rgba(0,0,0,.3) 11%,transparent 20%,transparent 80%,rgba(0,0,0,.3) 89%,rgba(0,0,0,.72) 96%,#000)}
+.techo #borde{opacity:0}[data-look=relax].techo #borde{background:linear-gradient(90deg,#000,rgba(0,0,0,.72) 3%,rgba(0,0,0,.3) 8%,transparent 15%,transparent 85%,rgba(0,0,0,.3) 92%,rgba(0,0,0,.72) 97%,#000),linear-gradient(#000,rgba(0,0,0,.72) 4%,rgba(0,0,0,.3) 11%,transparent 20%,transparent 80%,rgba(0,0,0,.3) 89%,rgba(0,0,0,.72) 96%,#000)}
 #velo{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
 </style></head><body>
 <canvas id="c" aria-label="Cielo visto desde las coordenadas elegidas"></canvas><div id="borde"></div><div id="velo"></div>
@@ -129,7 +129,7 @@ button[aria-pressed=true]{background:var(--on);color:#15130f;border-color:var(--
 </details>
 <details name="aj"><summary>Compartir y créditos</summary>
 <div class="r"><claude-share></claude-share></div>
-<small>Datos: d3-celestial (Olaf Frohn, BSD) y Astronomy Engine (Don Cross, MIT). Distancias: HYG Database (astronexus, CC BY-SA).<span id="cred" hidden> Aviones: <a href="https://adsb.fi">adsb.fi</a>. Rutas: <a href="https://www.adsbdb.com">adsbdb</a>, hexdb.io y Virtual Radar Server. Fotos de aviones: <a href="https://www.planespotters.net">Planespotters</a>. Nubes y lugares: <a href="https://open-meteo.com">Open-Meteo</a> y <a href="https://www.geonames.org">GeoNames</a>. Auroras: <a href="https://www.swpc.noaa.gov">NOAA SWPC</a>. Estaciones y satélites: <a href="https://celestrak.org">CelesTrak</a>. Sondas: NASA/JPL Horizons. Cometas: Minor Planet Center. Climas: Köppen-Geiger (Rubel y otros, 2016). Sonidos: autores de Pixabay y dominio público, recopilados por Moodist y Blanket; lluvia de alex36917 y olas de Luftrum (Freesound, CC BY). Sol: NASA/SDO.</span> Luna: NASA, sonda LRO.<span></span></small>
+<small>Datos: d3-celestial (Olaf Frohn, BSD) y Astronomy Engine (Don Cross, MIT). Distancias: HYG Database (astronexus, CC BY-SA).<span id="cred" hidden> Aviones: <a href="https://adsb.fi">adsb.fi</a>. Rutas: <a href="https://www.adsbdb.com">adsbdb</a>, hexdb.io y Virtual Radar Server. Relieve: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. Fotos de aviones: <a href="https://www.planespotters.net">Planespotters</a>. Nubes y lugares: <a href="https://open-meteo.com">Open-Meteo</a> y <a href="https://www.geonames.org">GeoNames</a>. Auroras: <a href="https://www.swpc.noaa.gov">NOAA SWPC</a>. Estaciones y satélites: <a href="https://celestrak.org">CelesTrak</a>. Sondas: NASA/JPL Horizons. Cometas: Minor Planet Center. Climas: Köppen-Geiger (Rubel y otros, 2016). Sonidos: autores de Pixabay y dominio público, recopilados por Moodist y Blanket; lluvia de alex36917 y olas de Luftrum (Freesound, CC BY). Sol: NASA/SDO.</span> Luna: NASA, sonda LRO.<span></span></small>
 </details>
 </section>
 <script src="astronomy.js"></script><script src="qrcode.js"></script><script src="satellite.min.js"></script>
@@ -181,7 +181,7 @@ const ci=b=>Math.max(0,Math.min(7,Math.round((b+.25)/2*7)));
 const spr=(n,fn)=>{const k=document.createElement('canvas');k.width=k.height=n;fn(k.getContext('2d'),n);return k};
 const grad=(x,n,st)=>{const q=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);st.forEach(([o,c])=>q.addColorStop(o,c));x.fillStyle=q;x.fillRect(0,0,n,n)};
 const punto=(n,c,I,W0)=>spr(n,(x)=>{const d=x.createImageData(n,n),z=d.data;for(let y=0,k=0;y<n;y++)for(let i=0;i<n;i++,k+=4){const r=Math.hypot(i+.5-n/2,y+.5-n/2)/(n/2),v=I(r),w=W0(r);for(let j=0;j<3;j++)z[k+j]=c[j]+(255-c[j])*w;z[k+3]=Math.max(0,Math.min(255,v*255+(v>.002?Math.random()-.5:0)))}x.putImageData(d,0,0)});
-const bf=z=>{z=Math.max(0,Math.min(1,S.look==='relax'?z/.26:(z+.02)/.09));return z*z*(3-2*z)};
+const bf=z=>{z=Math.max(0,Math.min(1,z/(S.look==='relax'?.3:.12)));return .62+.38*z*z*(3-2*z)};
 const VI=COL.map(c=>{const m=(c[0]+c[1]+c[2])/3;return c.map(v=>Math.max(0,Math.min(255,m+(v-m)*1.55)))});
 const core=VI.map(c=>punto(48,c,r=>Math.exp(-r*r/.045)+.16*Math.exp(-r*r/.2)*(1-r),r=>Math.exp(-r*r/.03)));
 const halo=VI.map(c=>punto(160,c,r=>r>=1?0:.62/(1+(r/.055)**1.9)*(1-r)**1.6,r=>.5*Math.exp(-r*r/.004)));
@@ -217,7 +217,7 @@ function nebula(x,y,q){const v=now()/36e5*1.6,w1=toma(x*44+q*29+20+v,y*44-q*25+3
  const h=ruf(X*.62+90,Y*.62+410),fi=toma(X*2.2+Y*.7+200,Y*2.2-X*.5),gas=(.16+.84*sua(.12,.88,h*.82+fi*.18))*(.62+.38*an),az=sua(.52,.95,toma(X*.55+w2*30+410,Y*.55+30));
  const g1=sua(0,.55,gas),g2=sua(.42,1,gas),bo=bor*luzB*(.45+.9*h),tr=1-osc*(.86+.1*fi),fo=sua(.55,.95,toma(X*.37+150,Y*.37+220))*.5;
  for(let i=0;i<3;i++){let c=PQ.m[i]*g1*(1-fo)+(PQ.h[i]-PQ.m[i])*g2;c+=(PQ.s[i]*(.25+.6*g1)-c)*az*.68;GO[i]=Math.min(250,(PQ.b[i]+c*(.72+.4*fi))*tr+[7,10,15][i]*osc+PQ.r[i]*bo*.8+[30,21,14][i]*b*tr*(.4+.6*h))}return GO}
-function pinta(cx,img,w,h,y0,y1,m){if(!y0)paleta();const z=img.data;for(let y=y0;y<y1;y++)for(let x=0,k=y*w*4;x<w;x++,k+=4){const e=inv((x+.5)*W/w,(y+.5)*H/h);if(e[2]<-.03){z[k]=z[k+1]=z[k+2]=0;z[k+3]=255;continue}const a=-e[0],n=nebula(m[0][0]*e[1]+m[0][1]*a+m[0][2]*e[2],m[1][0]*e[1]+m[1][1]*a+m[1][2]*e[2],m[2][0]*e[1]+m[2][1]*a+m[2][2]*e[2]),v=bf(e[2]),q=Math.random()*1.4*v;z[k]=n[0]*v+q;z[k+1]=n[1]*v+q;z[k+2]=n[2]*v+q;z[k+3]=255}}
+function pinta(cx,img,w,h,y0,y1,m){if(!y0)paleta();const z=img.data;for(let y=y0;y<y1;y++)for(let x=0,k=y*w*4;x<w;x++,k+=4){const e=inv((x+.5)*W/w,(y+.5)*H/h);if(e[2]<-.14){z[k]=z[k+1]=z[k+2]=0;z[k+3]=255;continue}const a=-e[0],n=nebula(m[0][0]*e[1]+m[0][1]*a+m[0][2]*e[2],m[1][0]*e[1]+m[1][1]*a+m[1][2]*e[2],m[2][0]*e[1]+m[2][1]*a+m[2][2]*e[2]),v=bf(e[2]),q=Math.random()*1.4*v;z[k]=n[0]*v+q;z[k+1]=n[1]*v+q;z[k+2]=n[2]*v+q;z[k+3]=255}}
 // primero un boceto rápido y luego, por franjas y sin tirones, la versión fina
 function galaxia(t){const mv=drag||arr||S.vel,k=[W,H,S.fov.toFixed(2),S.giro,f.map(v=>v.toFixed(4)),r.map(v=>v.toFixed(4)),S.lat,S.lon,S.dh.toFixed(2)].join();
  if(k!==gk||S.vel){if(S.vel&&k===gk&&t-gT<60)return;gk=k;gT=t;const w=Math.max(40,W/13/U|0),h=Math.max(40,H/13/U|0),im=gc.createImageData(w,h);gcv.width=w;gcv.height=h;pinta(gc,im,w,h,0,h,M);gc.putImageData(im,0,0);gt=null;gq=mv?1e15:t+250;return}
@@ -380,9 +380,22 @@ let paT=0;function pasos(){if(!NV.length||!listo)return;const n=Date.now();const
 setInterval(()=>{if(!$('hoja').hidden){pasos();fugTx()}},3e4);
 const vida=(t0,t,d=((sel&&sel.t===t0&&sel.p>1&&!(sel.p>2&&mueve(sel.o)))||(selC&&selC.t===t0&&selC.p>1))?35e3:14e3)=>{const x=t-t0;return x<0?0:Math.min(1,x/400)*Math.max(0,Math.min(1,(d-x)/1800))};
 // en el techo, la imagen se funde a negro antes de llegar al borde del proyector, con un contorno irregular
-const bcv=document.createElement('canvas');let bk='';function bordes(){if(S.bor==='no'||(S.bor==='suave'&&S.fov>170))return;const k=W+'x'+H+S.bor;if(k!==bk){bk=k;const w=480,h=Math.round(480*H/W),x=bcv.getContext('2d');bcv.width=w;bcv.height=h;const m=x.createImageData(w,h),z=m.data,as=W/H,q=S.bor==='redondo';
-  for(let j=0,i=0;j<h;j++)for(let a=0;a<w;a++,i+=4){const X=Math.abs((a+.5)/w*2-1),Y=Math.abs((j+.5)/h*2-1),n=.65*toma(a*.55*as/1.78+9,j*.55+40)+.35*toma(a*1.7+80,j*1.7);let d;if(q){const e=as>1?Math.hypot(X*as,Y):Math.hypot(X,Y/as);d=(e+n*.05-.68)/.31}else d=(Math.pow(X**3.6+Y**3.6,1/3.6)+n*.11*Math.max(X,Y)-.7)/.29;d=Math.max(0,Math.min(1,d));d=d*d*d*(d*(d*6-15)+10);z[i+3]=Math.max(0,Math.min(255,255*(1-Math.pow(1-d,1.25))+(d>.002&&d<.995?Math.random()-.5:0)))}x.putImageData(m,0,0)}
+const bcv=document.createElement('canvas');let bk='';function bordes(){const am=Math.round(8*sua(110,188,S.fov))/8,k=W+'x'+H+S.bor+am;if(k!==bk){bk=k;const w=480,h=Math.round(480*H/W),x=bcv.getContext('2d');bcv.width=w;bcv.height=h;const m=x.createImageData(w,h),z=m.data,as=W/H,q=S.bor==='redondo';
+  for(let j=0,i=0;j<h;j++)for(let a=0;a<w;a++,i+=4){const X=Math.abs((a+.5)/w*2-1),Y=Math.abs((j+.5)/h*2-1),n=.65*toma(a*.55*as/1.78+9,j*.55+40)+.35*toma(a*1.7+80,j*1.7);let d;if(q){const e=as>1?Math.hypot(X*as,Y):Math.hypot(X,Y/as);d=(e+n*.03-.84-am*.06)/(.13-.03*am)}else d=(Math.pow(X**5+Y**5,.2)+n*.04*Math.max(X,Y)-.875-am*.035)/(.12-.025*am);d=Math.max(0,Math.min(1,d));d=d*d*d*(d*(d*6-15)+10);z[i+3]=Math.max(0,Math.min(255,255*(1-Math.pow(1-d,1.25))+(d>.002&&d<.995?Math.random()-.5:0)))}x.putImageData(m,0,0)}
  g.save();g.globalCompositeOperation='source-over';g.globalAlpha=1;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(bcv,-1,-1,W+2,H+2);g.restore();g.globalCompositeOperation='lighter'}
+// horizonte: silueta del terreno real que rodea el sitio (tres planos: cerca, media distancia y lejos)
+let HZ=null,HA=null,hzQ='',hzT=0,hzI=0,tk='',tvis=false;const tcv=document.createElement('canvas'),tx=tcv.getContext('2d'),HN=720;
+const pz=(al,az)=>{const c0=Math.cos(al),e=[c0*Math.sin(az),c0*Math.cos(az),Math.sin(al)],k=2*sc/(1.00001+dot(e,f)),X=dot(e,r)*k,Y=dot(e,u)*k,q=S.giro*R,a=Math.cos(q),b=Math.sin(q);return[W/2+X*a-Y*b,H/2-(X*b+Y*a)]};
+const altoH=(l,i)=>{const b=HZ?HZ[l][i]:0,a=HA?HA[l][i]:0;return a+(b-a)*hzI},crestaE=e=>{if(!HZ)return 0;const i=Math.round(((Math.atan2(e[0],e[1])/R+360)%360)*2)%HN;return Math.sin(Math.max(altoH('n',i),altoH('m',i),altoH('f',i))*R)};
+const circ=al=>{const[a,b,c]=[0,2.1,4.2].map(z=>pz(al,z)),d=2*(a[0]*(b[1]-c[1])+b[0]*(c[1]-a[1])+c[0]*(a[1]-b[1])),q=v=>v[0]*v[0]+v[1]*v[1],x=(q(a)*(b[1]-c[1])+q(b)*(c[1]-a[1])+q(c)*(a[1]-b[1]))/d,y=(q(a)*(c[0]-b[0])+q(b)*(a[0]-c[0])+q(c)*(b[0]-a[0]))/d;return[x,y,Math.hypot(a[0]-x,a[1]-y)]};
+function pideH(){if(!API||!listo)return;const q=S.lat.toFixed(3)+','+S.lon.toFixed(3),n=performance.now();if(q===hzQ||n<hzT)return;hzT=n+2e4;fetch('/api/horizonte?lat='+S.lat+'&lon='+S.lon).then(x=>x.json()).then(x=>{if(q!==S.lat.toFixed(3)+','+S.lon.toFixed(3)){hzT=0;return}if(!Array.isArray(x.n)||x.n.length!==HN)throw 0;const g0=l=>x[l].map(v=>v/100);HA=HZ&&{n:HZ.n,m:HZ.m,f:HZ.f};HZ={n:g0('n'),m:g0('m'),f:g0('f'),mx:Math.max(...x.n,...x.m,...x.f)/100};hzI=0;hzQ=q}).catch(()=>{})}
+function tierra(t){pideH();if(hzI<1&&HZ){hzI=Math.min(1,hzI+.03);tk=''}
+ const hc=K?K.h:[0,0,0],k=[f.map(v=>v.toFixed(4)),r.map(v=>v.toFixed(4)),S.fov.toFixed(3),S.giro,W,H,hc.map(v=>v/3|0),S.look].join();
+ if(k!==tk){tk=k;const li=Math.sin((Math.max(HZ?HZ.mx:0,HA?40:0)+.3)*R);tvis=false;for(const[x,y]of[[0,0],[.5,0],[1,0],[0,.5],[1,.5],[0,1],[.5,1],[1,1]])if(inv(x*W,y*H)[2]<li)tvis=true;if(!tvis)return;
+  if(tcv.width!==W||tcv.height!==H){tcv.width=W;tcv.height=H}tx.clearRect(0,0,W,H);const c0=circ(0),c1=circ(-4*R),pl0=[['f',.28,[7,9,14]],['m',.13,[3,4,8]],['n',.02,[1,1,3]]];
+  for(const[l,m,b]of HZ||HA?pl0:[pl0[2]]){const co=hc.map((v,i)=>Math.min(b[i]*1.5+v*m,Math.max(b[i]*.4,v*(m+.05)))),gr=tx.createRadialGradient(...c0,...c1);gr.addColorStop(0,`rgb(${co.map(Math.round)})`);gr.addColorStop(1,'#000');tx.fillStyle=gr;tx.beginPath();tx.rect(-9,-9,W+18,H+18);
+   for(let i=0;i<HN;i++){const q=pz(altoH(l,i)*R,i/2*R);i?tx.lineTo(q[0],q[1]):tx.moveTo(q[0],q[1])}tx.closePath();tx.fill('evenodd')}}
+ if(tvis){g.save();g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(tcv,0,0);g.restore();g.globalCompositeOperation='lighter'}}
 let pro=0,bx=0,by=0,arr=0,hh=0,tq='',limpio=false,gk='',masId='',drag=0,raf=0;
 function frame(t){raf=requestAnimationFrame(frame);if(!stars.length)return;if(!listo){envia();return}
  if(S.look==='relax'&&!dirty&&(gt||(t>gq&&gq<1e15)))galaxia(t);
@@ -407,6 +420,7 @@ function frame(t){raf=requestAnimationFrame(frame);if(!stars.length)return;if(!l
   const fijo=S.avd==='siempre',act=sel&&sel.o===p?vida(sel.t,t):fijo?.9:0,l=Math.min(1,12/Math.hypot(...a)+.25);
   if(act<1){const h=p.id?parseInt(p.id,16)%9973:p.ph*31.7,P0=1.9+rh(h)*1.5,u=(T+rh(h+5)*P0*7)%P0,k=(u<.09||(u>.24&&u<.33))?1:0;D(g,rojo,p.x,p.y,8*U,.5+.5*k);if(k){D(g,rojo,p.x,p.y,12*U,1);D(g,core[5],p.x,p.y,3.4*U,.8)}}
   if(act>0){const q2=proy(norm(avion(p,w+4000)));if(q2){const an=Math.atan2(q2[1]-p.y,q2[0]-p.x);silueta(p.x,p.y,an,act)}if(fijo&&!(sel&&sel.o===p))nombre((p.fi&&p.fi.cia||cia(p.n)||p.n)+(p.m?' · '+p.m:''),p.x+26*U,p.y,.7);if(sel&&sel.o===p&&sel.p>2)ruta(p,w,act)}}
+ tierra(t);
  if(techo)bordes();
  if(techo?S.card==='todo':S.card!=='no'&&!limpio){g.globalCompositeOperation='source-over';g.font=F(17,600);g.textAlign='center';g.textBaseline='middle';const mg0=20*U,ab=techo?mg0:200*dpr,ar=techo?mg0:78*dpr;
   [['N',0,1],['E',1,0],['S',0,-1],['O',-1,0]].forEach(([l,x,y])=>{for(let h=-4;h<80;h+=2){const e=[x*Math.cos(h*R),y*Math.cos(h*R),Math.sin(h*R)];if(dot(e,f)<-.3)continue;const q=proy(e);if(q&&q[0]>mg0&&q[0]<W-mg0&&q[1]>ar&&q[1]<H-ab){g.globalAlpha=.95;g.shadowColor='#000';g.shadowBlur=5*U;g.fillStyle='#ffb08f';g.fillText(l,q[0],q[1]);g.shadowBlur=0;break}}});
@@ -441,7 +455,7 @@ void main(){vec3 e=dir();if(e.z<.03){gl_FragColor=vec4(0.);return;}
   float s=clamp(.62+(c2-c)*-2.2+(1.-a)*.35,0.,1.3);vec3 k=Lc*s*ha*.8+Ac*(.95+.3*c);col+=tr*a*k;tr*=1.-a;}
  if(hi>.02&&tr>.02){vec2 p=e.xy*(9./e.z)+of3;float ca=cos(az),sa=sin(az);vec2 r=vec2(p.x*ca+p.y*sa,-p.x*sa+p.y*ca);float w=n2(p/72.),z=clamp((w-(1.-hi*1.05))/.6,0.,1.);r.y+=(s2(r/vec2(144.,72.))-.5)*(9.+30.*fan);r.x+=(s2(r/vec2(72.,48.)+.6)-.5)*10.;float f=n2(r/vec2(96.,12.)),f2=n2(r/vec2(48.,4.5)+.3);
   float a=z*smoothstep(.25,1.,f*.62+f2*.38+z*.2)*.62;col+=tr*a*(Lc*ha*.95+Ac*1.05);tr*=1.-a;}
- float b=smoothstep(.03,.2,e.z);float g=1.-tr;gl_FragColor=vec4(min(col,vec3(1.)*g),g)*b;}`;
+ float b=smoothstep(.025,.11,e.z);float g=1.-tr;gl_FragColor=vec4(min(col,vec3(1.)*g),g)*b;}`;
  const aur=cab+`uniform float km,sg,A;
 void main(){vec3 e=dir();gl_FragColor=vec4(0.,0.,0.,1.);if(e.z<.04)return;vec2 a=vec2(e.x/e.z,e.y/e.z*sg);vec3 R=vec3(0.);float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
  for(int k=0;k<44;k++){float f=(float(k)+j)/44.,al=97.+190.*pow(f,1.45),w=(.35+1.55*f)*14./44.;float X=a.x*al,Y=a.y*al-km;if(Y>620.||Y<-330.||abs(X)>2000.)continue;
@@ -515,7 +529,7 @@ function toque(px,py){const x=px*dpr,y=py*dpr,t=performance.now();let b=null,bd=
  if(S.avi&&!lejos())AV.forEach(o=>pr(o,30*U));pl.forEach(o=>o.e&&o.e[2]>0&&(!C||o.m+C.m*.8<6)&&pr(o,14*U));if(API)NV.forEach(o=>pr(o,14*U));if(API)SO.forEach(o=>pr(o,16*U));if(S.fug)CO.forEach(o=>pr(o,18*U));if(C&&sol.x)pr(sol,24*U);if(moon&&moon.e&&moon.e[2]>0)pr(moon,20*U);
  for(const s of dso){if(!s.e||s.e[2]<0||s.m-zm()*1.6+(C?C.m:0)>6.8)continue;const q=proy(s.e);if(q){s.x=q[0];s.y=q[1];pr(s,8*U)}}
  for(const s of stars){if(s.m-zm()+(C?C.m:0)>5.6)break;if(s.n)pr(s,Math.max(0,5-s.me)*4*U)}
- if(b&&S[b.k==='av'?'avd':'nes']==='nunca')b=null;
+ if(b&&S[b.k==='av'?'avd':'nes']==='nunca')b=null;if(b){const e=inv(b.x,b.y);if(e[2]<crestaE(e))b=null}
  // con algo abierto: tocar cerca de lo mismo, o su texto, avanza; tocar una nave, un planeta o la Luna salta a ellos; en otro sitio, cierra
  const enC=caja&&x>caja[0]&&x<caja[0]+caja[2]&&y>caja[1]&&y<caja[1]+caja[3],fu=o=>o&&['av','nv','so','co','pl','luna','sol'].includes(o.k),ig=(a,c)=>String(llave(a))===String(llave(c));
  if(sel){const o=sel.o,d=o.x>0?Math.hypot(o.x-x,o.y-y):1e9,otro=fu(b)&&!ig(b,o)&&d>Math.hypot(b.x-x,b.y-y);if(!otro&&(enC||d<(mueve(o)?60:46)*U)){const p=sel.p+1;if(p>(['ds','so','co'].includes(o.k)?2:3)){sel=selC=null;caja=null;return}sel={o,t:t-400,p};if(selC)selC={c:selC.c,t:sel.t,p:1};return}if(!otro){sel=selC=null;caja=null;return}}
@@ -528,17 +542,17 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt.set(e
 cv.addEventListener('pointermove',e=>{if(techo)asoma();const a=pt.get(e.pointerId);if(!a||!M)return;const b=[e.clientX,e.clientY];
  if(pt.size===1){mv+=Math.hypot(b[0]-a[0],b[1]-a[1]);if(mv>8){drag=1;const p=inv(a[0]*dpr,a[1]*dpr),q=inv(b[0]*dpr,b[1]*dpr),k=cross(q,p),s=Math.hypot(...k),c=dot(p,q);if(s>1e-7){const n=k.map(v=>v/s),ro=v=>{const w=cross(n,v),d=dot(n,v)*(1-c);return[0,1,2].map(i=>v[i]*c+w[i]*s+n[i]*d)};const f2=norm(ro(f));if(f2[2]<.14){pt.set(e.pointerId,b);return}f=f2;r=ro(r);r=norm(r.map((v,i)=>v-f[i]*dot(r,f)));u=cross(r,f)}dirty=true}}
  pt.set(e.pointerId,b);
- if(pt.size===2){const[p,q]=[...pt.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pin){drag=1;const mx=(p[0]+q[0])/2*dpr,my=(p[1]+q[1])/2*dpr,v0=inv(mx,my);S.fov=Math.max(1.2,Math.min(215,S.fov*pin/d));esc();if(S.fov<90)gira(inv(mx,my),v0);vistas();visT()}pin=d}});
+ if(pt.size===2){const[p,q]=[...pt.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pin){drag=1;const mx=(p[0]+q[0])/2*dpr,my=(p[1]+q[1])/2*dpr,v0=inv(mx,my);S.fov=Math.max(1.2,Math.min(204,S.fov*pin/d));esc();if(S.fov<90)gira(inv(mx,my),v0);vistas();visT()}pin=d}});
 const fin=e=>{if(!pt.delete(e.pointerId))return;pin=0;if(!pt.size){if(drag){drag=0;dirty=true;save()}if(mv<=8&&e.type==='pointerup'&&M){if(!$('hoja').hidden)hoja(false);else toque(e.clientX,e.clientY)}}};
 cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
-cv.addEventListener('wheel',e=>{e.preventDefault();S.fov=Math.max(1.2,Math.min(215,S.fov*Math.exp(e.deltaY*.001)));esc();vistas();save()},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();S.fov=Math.max(1.2,Math.min(204,S.fov*Math.exp(e.deltaY*.001)));esc();vistas();save()},{passive:false});
 // controles
 const grupo=(id,L,get,set)=>{const p=()=>{$(id).innerHTML=L.map(([n],i)=>`<button type="button" data-i="${i}" aria-pressed="${get(L[i])}">${n}</button>`).join('')};$(id).onclick=e=>{const b=e.target.closest('button');if(b){set(L[b.dataset.i]);p();save()}};p();return p};
 const CP=[['lin','Líneas de las constelaciones'],['ncon','Nombres de las constelaciones'],['nes','Nombres de estrellas y planetas'],['avd','Datos de los aviones']];
 $('capas').innerHTML=CP.map(([i,n])=>`<label class="f" for="k-${i}">${n}<input id="k-${i}" type="checkbox"></label>`).join('')+'<label class="f" for="card">Puntos cardinales, solo en el móvil<input id="card" type="checkbox"></label>';
 for(const[i]of CP){$('k-'+i).checked=S[i]==='siempre';$('k-'+i).onchange=e=>{S[i]=e.target.checked?'siempre':'tocar';sel=selC=null;save()}}
 const vistas=grupo('vista',[['Luna',1.6],['Techo',40],['Normal',100],['Amplio',145],['Entero',194]],l=>Math.abs(S.fov-l[1])<l[1]*.012,l=>{if(l[1]<2){const e=moon&&M&&hor(moon.v);if(!e||e[2]<.12){avL=1;return}avL=0;S.fov=l[1];cen();esc();gira(f,e);hoja(false);return}avL=0;S.fov=l[1];cen();esc()});let avL=0;
-const visT=()=>{$('visT').textContent=avL?'La Luna no está ahora sobre el horizonte.':S.fov<14?'Muy de cerca. La vista sigue al astro para que no se escape.':S.fov<60?'La mejor para el techo: el trozo que tienes justo encima, a tamaño casi real.':S.fov<120?'Más cielo del que abarcarías mirando al techo. Cómoda en el móvil.':S.fov<170?'Casi todo el cielo, llenando más la imagen.':'De horizonte a horizonte, dentro de un círculo. Para orientarte.'};visT();$('vista').addEventListener('click',visT);
+const visT=()=>{$('visT').textContent=avL?'La Luna no está ahora sobre el horizonte.':S.fov<14?'Muy de cerca. La vista sigue al astro para que no se escape.':S.fov<60?'La mejor para el techo: el trozo que tienes justo encima, a tamaño casi real.':S.fov<120?'Más cielo del que abarcarías mirando al techo. Cómoda en el móvil.':S.fov<170?'Casi todo el cielo, llenando más la imagen.':'Todo el cielo, con el horizonte real de ese sitio alrededor.'};visT();$('vista').addEventListener('click',visT);
 function ir(a,b,n){nub=null;aur=null;if(API)AV=[];S.lat=a;S.lon=b;S.n=n||'';listo=true;$('ini').hidden=true;$('coord').value=n||a+', '+b;$('op').textContent=$('op0').textContent='';$('err').textContent='';sel=selC=null;dirty='t';rotulo();save();datos(1)}
 // admite decimales, grados-minutos y grados-minutos-segundos, con punto o coma y con N/S/E/O o signo
 const coords=s=>{s=s.trim().replace(/[−–]/g,'-').replace(/[’′´`]/g,"'").replace(/[”″“]|''/g,'"').replace(/º/g,'°');
@@ -654,7 +668,7 @@ const panelS=o=>{$('panS').hidden=!o;$('bSon').setAttribute('aria-expanded',o);i
 $('mut').onclick=()=>{S.mut=!S.mut;iconoS();save();latidoS()};
 $('elS').onclick=()=>{panelS(false);hoja(true);const d=$('sonM').closest('details');for(const x of document.querySelectorAll('#hoja details'))x.open=x===d;d.scrollIntoView({block:'start'})};iconoS();
 for(const ev of['pointerdown','keydown','touchend'])addEventListener(ev,()=>{if(!sinS())abreS()},{passive:true});
-const bordT=()=>{$('bordT').textContent={suave:'Se funden a negro. Aprovecha casi todo el techo.',redondo:'Como mirar por una claraboya redonda.',no:'La imagen llega hasta el borde, en rectángulo.'}[S.bor]};grupo('bord',[['Suaves','suave'],['Redondos','redondo'],['Sin fundir','no']],l=>S.bor===l[1],l=>{S.bor=l[1];bordT()});bordT();setInterval(rotulo,2e4);
+if(S.bor==='no')S.bor='suave';const bordT=()=>{$('bordT').textContent={suave:'El marco se funde con el techo y aprovecha casi todo el espacio.',redondo:'Como mirar por una claraboya redonda.'}[S.bor]};grupo('bord',[['Suaves','suave'],['Redondos','redondo']],l=>S.bor===l[1],l=>{S.bor=l[1];bordT()});bordT();setInterval(rotulo,2e4);
 for(const i of['giro','dest','bri','tono']){$(i).value=S[i];$(i).oninput=e=>{S[i]=+e.target.value;dirty=true;rotulo();save()}}
 for(const i of['avi','dia','fug','es1','es2','naE','naS','naO']){$(i).checked=S[i];$(i).onchange=e=>{S[i]=e.target.checked;dirty=true;save()}}
 $('aur').checked=S.aur==='real';$('aur').onchange=e=>{S.aur=e.target.checked?'real':'no';datos(1);save()};
