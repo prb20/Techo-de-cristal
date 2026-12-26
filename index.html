@@ -209,7 +209,8 @@ function polvo(t){if(!pol){if(!pp){pp=1;fetch('polvo.csv').then(x=>x.text()).the
  for(;pj<fin;pj+=5){const a=pol[pj],b=pol[pj+1],c=pol[pj+2],u2=m[0][2]*a+m[1][2]*b+m[2][2]*c;if(u2<.03)continue;const e=[-(m[0][1]*a+m[1][1]*b+m[2][1]*c),m[0][0]*a+m[1][0]*b+m[2][0]*c,u2],q=proy(e);if(!q||q[0]<0||q[1]<0||q[0]>W||q[1]>H)continue;const g0=pol[pj+4],k=PC[pol[pj+3]],n=(1.45-g0*.08)*U*.56*z;x.globalAlpha=(.95-g0*.08)*bf(u2);x.fillStyle=`rgb(${k})`;x.beginPath();x.arc(q[0],q[1],Math.max(.5,n*.5),0,7);x.fill()}
  if(pj>=pol.length){const o=pcv;pcv=pc2;pc2=o;pM=null;pT=t+2e4}}
 function auroras(t){const D0=S.aur==='ej'?{f:.85,km:120,s:1}:S.aur==='real'&&!lejos()?aur:null,luz0=C?Math.max(0,1-C.m/3.4):1;if(!D0||D0.f<.03||luz0<=0)return;
- if(t-uT>130||dirty){uT=t;const w=Math.max(60,W/8.5/U|0),h=Math.max(60,H/8.5/U|0);if(!ud||ucv.width!==w||ucv.height!==h){ucv.width=w;ucv.height=h;ud=ux.createImageData(w,h)}
+ if(GL&&t-uT>(drag||S.vel?60:100)){const w=Math.round(W/U*cal.aur),h=Math.round(H/U*cal.aur),T=Date.now()/1000,ms=GL('aur',ux,w,h,{T:T%86400,km:D0.km,sg:D0.s,A:Math.pow(D0.f,.72)*(.75+.25*Math.sin(T/11))*luz0});if(ms>=0){uT=t;ud=null;ajusta('aur',ms,22)}}
+ if(!GL&&(t-uT>130||dirty)){uT=t;const w=Math.max(60,W/8.5/U|0),h=Math.max(60,H/8.5/U|0);if(!ud||ucv.width!==w||ucv.height!==h){ucv.width=w;ucv.height=h;ud=ux.createImageData(w,h)}
   const z=ud.data,T=Date.now()/1000,A=Math.pow(D0.f,.72)*(.75+.25*Math.sin(T/11))*luz0;
   for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){const e=inv((x+.5)*W/w,(y+.5)*H/h);if(e[2]<.04){z[k]=z[k+1]=z[k+2]=0;z[k+3]=255;continue}z[k]=z[k+1]=z[k+2]=0;z[k+3]=255;let R0=0,G0=0,B0=0;
    const ax0=e[0]/e[2],ay0=e[1]/e[2]*D0.s,dj=Math.random()-.5;if(ay0*285-D0.km<-330&&ay0*98-D0.km<-330)continue;
@@ -368,7 +369,56 @@ const NT=512,nt=(()=>{const v=new Float32Array(NT*NT),h=(x,y,k)=>{let n=(x*37476
  const s=Float32Array.from(v).sort(),r=new Float32Array(NT*NT);for(let k=0;k<v.length;k++){let a=0,b=s.length;while(a<b){const m=a+b>>1;s[m]<v[k]?a=m+1:b=m}r[k]=a/s.length}return r})();
 const ncv=document.createElement('canvas'),nx=ncv.getContext('2d');let nd=null,nT=-1e9,nub=null,nubE='';
 const toma=(x,y)=>{x=((x%NT)+NT)%NT;y=((y%NT)+NT)%NT;const i=x|0,j=y|0,a=x-i,b=y-j,i2=(i+1)%NT,j2=(j+1)%NT;return(nt[j*NT+i]*(1-a)+nt[j*NT+i2]*a)*(1-b)+(nt[j2*NT+i]*(1-a)+nt[j2*NT+i2]*a)*b};
-function nubes(t){const c=S.nub==='no'?null:S.nub==='real'?(lejos()?null:nub):{b:+S.nub/100,a:.2,v:25,d:270};if(!c||(c.b<.02&&c.a<.02))return;
+// ——— nubes con volumen y auroras, calculadas en la tarjeta gráfica (si no hay, se usan las versiones sencillas) ———
+const GL=(()=>{try{const k=document.createElement('canvas'),x=k.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false});if(!x)return null;
+ const cab=`precision highp float;uniform vec2 res,WH,giro;uniform float sc,T;uniform vec3 F,Rr,Uu;uniform sampler2D N,B;
+vec3 dir(){vec2 p=(vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/res*WH-WH*.5)/sc;float A=p.x,B=-p.y,X=A*giro.x+B*giro.y,Y=-A*giro.y+B*giro.x,l=length(vec2(X,Y)),t=2.*atan(l*.5),s=l>1e-6?sin(t)/l:1.;return F*cos(t)+(Rr*X+Uu*Y)*s;}
+float n2(vec2 p){return texture2D(N,p).r;}
+float s2(vec2 p){return texture2D(B,p).r;}
+float n3(vec3 p){float i=floor(p.z),f=p.z-i;f=f*f*(3.-2.*f);return mix(n2(p.xy+i*vec2(.371,.173)),n2(p.xy+(i+1.)*vec2(.371,.173)),f);}
+`;
+ const nub=cab+`uniform float lo,mi,hi,az,luzf,H0,H1,ta,fan,fr;uniform vec2 off,of2,of3;uniform vec3 L,Lc,Ac;
+float dens(vec3 p,float fino){vec2 q=p.xy+off;q+=(vec2(s2(q/ta*1.5),s2(q.yx/ta*1.5+.4))-.5)*fan*3.;float w=n2(q/ta),c=clamp((w-(1.-lo*1.2))/.42,0.,1.);if(c<=0.)return 0.;float h=(p.z-H0)/(H1-H0),tp=.22+.78*c;float pr=smoothstep(0.,.1,h)*(1.-smoothstep(tp*.45,tp,h));
+ float e=1.-n3(vec3(q/(ta*.25),p.z*2.1+T));e=mix(e,.5*e+.5*(1.-n2(q/(ta*.083)+p.z*.7)),fino*.45);return clamp(c*pr*1.75-e*(.62-.25*lo),0.,1.);}
+void main(){vec3 e=dir();if(e.z<.03){gl_FragColor=vec4(0.);return;}
+ float mu=dot(e,L),ha=.72+.5*pow(max(mu,0.),4.)+1.9*pow(max(mu,0.),40.)*luzf;vec3 col=vec3(0.);float tr=1.;
+ if(lo>.02){float t0=H0/e.z,ds=(H1-H0)/e.z/20.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+fr);vec3 l=normalize(vec3(L.xy,max(L.z,.12)));
+  for(int i=0;i<20;i++){vec3 p=e*(t0+ds*(float(i)+j));float d=dens(p,1.);if(d>.004){float s=dens(p+l*.07,0.)*.11+dens(p+l*.2,0.)*.16+dens(p+l*.45,0.)*.28;float b=exp(-s*11.)+.22*exp(-s*2.4),h=(p.z-H0)/(H1-H0);
+    vec3 c=Lc*b*ha*(1.-.45*exp(-d*7.))*1.25+Ac*(.5+.75*h+.35*(1.-d));float a=1.-exp(-d*17.*min(ds,.2));col+=tr*a*c;tr*=1.-a;if(tr<.015)break;}}}
+ if(mi>.02&&tr>.02){vec2 p=e.xy*(4.2/e.z)+of2;float w=n2(p/24.),z=clamp((w-(1.-mi*1.12))/.34,0.,1.);vec2 g=p/6.+(n2(p/12.)-.5)*.12;float c=n2(g),c2=n2(g+L.xy*.012);float a=z*smoothstep(.12,.72,c*.75+z*.5)*.93;
+  float s=clamp(.62+(c2-c)*-2.2+(1.-a)*.35,0.,1.3);vec3 k=Lc*s*ha*.8+Ac*(.95+.3*c);col+=tr*a*k;tr*=1.-a;}
+ if(hi>.02&&tr>.02){vec2 p=e.xy*(9./e.z)+of3;float ca=cos(az),sa=sin(az);vec2 r=vec2(p.x*ca+p.y*sa,-p.x*sa+p.y*ca);float w=n2(p/72.),z=clamp((w-(1.-hi*1.05))/.6,0.,1.);r.y+=(s2(r/vec2(144.,72.))-.5)*(9.+30.*fan);r.x+=(s2(r/vec2(72.,48.)+.6)-.5)*10.;float f=n2(r/vec2(96.,12.)),f2=n2(r/vec2(48.,4.5)+.3);
+  float a=z*smoothstep(.25,1.,f*.62+f2*.38+z*.2)*.62;col+=tr*a*(Lc*ha*.95+Ac*1.05);tr*=1.-a;}
+ float b=smoothstep(.03,.2,e.z);float g=1.-tr;gl_FragColor=vec4(min(col,vec3(1.)*g),g)*b;}`;
+ const aur=cab+`uniform float km,sg,A;
+void main(){vec3 e=dir();gl_FragColor=vec4(0.,0.,0.,1.);if(e.z<.04)return;vec2 a=vec2(e.x/e.z,e.y/e.z*sg);vec3 R=vec3(0.);float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
+ for(int k=0;k<44;k++){float f=(float(k)+j)/44.,al=97.+190.*pow(f,1.45),w=(.35+1.55*f)*14./44.;float X=a.x*al,Y=a.y*al-km;if(Y>620.||Y<-330.||abs(X)>2000.)continue;
+  float up=smoothstep(97.,106.,al),de=exp(-max(al-107.,0.)/37.);vec3 c=vec3(95.*exp(-pow((al-101.)/5.,2.))+62.*exp(-pow((al-215.)/42.,2.))+58.*up*de,255.*up*de,60.*exp(-pow((al-101.)/5.,2.))+138.*up*de+30.*exp(-pow((al-205.)/50.,2.)));
+  float u=70.*sin(X/170.+T/19.)+34.*sin(X/63.-T/13.)+13.*sin(X/21.+T/7.)+26.*(n2(vec2(X/900.+T*.0011,.3))-.5);
+  for(int i=0;i<3;i++){float I=float(i),d=(Y-u*(1.-I*.25)-I*135.+60.)/(15.+I*8.);if(d<-4.||d>4.)continue;float r1=n2(vec2((X*1.5+T*1.6)/512.+I*.18,(I*77.+T*.7)/512.)),r2=n2(vec2((X*5.5-T*2.3)/512.+I*.31,(I*131.+T*1.1)/512.));
+   float ry=mix(r1*r1,r1*r2*1.55,smoothstep(100.,150.,al)*.75);R+=c*exp(d<0.?-d*d*2.6:-d*d*.55)*w*(.2+1.25*ry)*(.55+.45*sin(X/210.+T/23.+I*2.));}}
+ float s=A*min(1.,(e.z-.04)*7.)*.86;gl_FragColor=vec4(.91*(1.-exp(-R*s/185.)),1.);}`;
+ const ver='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}',com=(t,s)=>{const o=x.createShader(t);x.shaderSource(o,s);x.compileShader(o);if(!x.getShaderParameter(o,x.COMPILE_STATUS))throw Error(x.getShaderInfoLog(o));return o};
+ const prog=f=>{const p=x.createProgram();x.attachShader(p,com(x.VERTEX_SHADER,ver));x.attachShader(p,com(x.FRAGMENT_SHADER,f));x.bindAttribLocation(p,0,'p');x.linkProgram(p);if(!x.getProgramParameter(p,x.LINK_STATUS))throw Error('enlace');const u={};for(let i=0;i<x.getProgramParameter(p,x.ACTIVE_UNIFORMS);i++){const a=x.getActiveUniform(p,i);u[a.name]=[x.getUniformLocation(p,a.name),a.type]}return{p,u}};
+ const P1={nub:prog(nub),aur:prog(aur)};x.bindBuffer(x.ARRAY_BUFFER,x.createBuffer());x.bufferData(x.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),x.STATIC_DRAW);x.enableVertexAttribArray(0);x.vertexAttribPointer(0,2,x.FLOAT,false,0,0);
+ const im=new Uint8Array(NT*NT);for(let i=0;i<im.length;i++)im[i]=nt[i]*255;x.bindTexture(x.TEXTURE_2D,x.createTexture());x.pixelStorei(x.UNPACK_ALIGNMENT,1);x.texImage2D(x.TEXTURE_2D,0,x.LUMINANCE,NT,NT,0,x.LUMINANCE,x.UNSIGNED_BYTE,im);x.texParameteri(x.TEXTURE_2D,x.TEXTURE_MIN_FILTER,x.LINEAR);
+ {const n=32,q=NT/n,z=new Float32Array(n*n),o=new Uint8Array(n*n);let a=1,b=0;for(let i=0;i<NT*NT;i++)z[((i/NT/q)|0)*n+((i%NT)/q|0)]+=nt[i]/q/q;for(const v of z){a=Math.min(a,v);b=Math.max(b,v)}for(let i=0;i<z.length;i++)o[i]=(z[i]-a)/(b-a)*255;x.activeTexture(x.TEXTURE1);x.bindTexture(x.TEXTURE_2D,x.createTexture());x.texImage2D(x.TEXTURE_2D,0,x.LUMINANCE,n,n,0,x.LUMINANCE,x.UNSIGNED_BYTE,o);x.texParameteri(x.TEXTURE_2D,x.TEXTURE_MIN_FILTER,x.LINEAR);x.activeTexture(x.TEXTURE0)}
+ const px=new Uint8Array(4);
+ // dibuja en el lienzo pequeño dado y devuelve lo que ha tardado
+ return(q,cx,w,h,v)=>{if(x.isContextLost())return-1;const a=performance.now();if(k.width!==w||k.height!==h){k.width=w;k.height=h}x.viewport(0,0,w,h);const o=P1[q];x.useProgram(o.p);const g0=S.giro*R,V={res:[w,h],WH:[W,H],giro:[Math.cos(g0),Math.sin(g0)],sc,F:f,Rr:r,Uu:u,...v};
+  for(const n in o.u){const[l,t]=o.u[n],c=V[n];if(t===x.SAMPLER_2D)x.uniform1i(l,n==='B'?1:0);else if(t===x.FLOAT)x.uniform1f(l,c);else if(t===x.FLOAT_VEC2)x.uniform2f(l,...c);else x.uniform3f(l,...c)}
+  x.drawArrays(x.TRIANGLES,0,3);x.readPixels(0,0,1,1,x.RGBA,x.UNSIGNED_BYTE,px);const c=cx.canvas;if(c.width!==w||c.height!==h){c.width=w;c.height=h;v.mez=0}if(v.mez){cx.globalCompositeOperation='destination-in';cx.fillStyle='rgba(0,0,0,'+(1-v.mez)+')';cx.fillRect(0,0,w,h);cx.globalCompositeOperation='lighter';cx.globalAlpha=v.mez;cx.drawImage(k,0,0);cx.globalAlpha=1}else{cx.globalCompositeOperation='copy';cx.drawImage(k,0,0)}return performance.now()-a}}catch(e){console.warn('sin gráficos',e.message);return null}})();
+// el detalle se ajusta solo a la potencia del aparato
+const cal={nub:.8,aur:.42};const ajusta=(q,ms,mx)=>{if(ms>mx)cal[q]=Math.max(.22,cal[q]*.82);else if(ms<mx*.3)cal[q]=Math.min(q==='nub'?1.15:.7,cal[q]*1.06)};
+// cada capa se desplaza con el viento real de su altura, con rachas suaves
+const OF=[[37,81],[12,55],[90,20]];let oT=0;function viento(c){const n=Date.now(),h=oT?Math.min(.05,(n-oT)/36e5):0;oT=n;(c.w||[[c.v,c.d],[c.v*1.6,c.d],[c.v*2.6,c.d]]).forEach(([v,d],i)=>{const k=v*h*(1+.22*Math.sin(n/71e3+i*2)+.12*Math.sin(n/23e3+i));OF[i][0]=(OF[i][0]+k*Math.sin(d*R)+144)%144;OF[i][1]=(OF[i][1]+k*Math.cos(d*R)+144)%144})}
+let nk='',nf=0;function nubesGL(t,c){const k=[f.map(v=>v.toFixed(4)),r.map(v=>v.toFixed(4)),S.fov,S.giro,W,H,S.look].join(),mv=k!==nk,nT0=nT<0;if(t-nT>(mv?70:220)){nT=t;nk=k;viento(c);const rx=S.look==='relax',a=(c.w?c.w[2][1]:c.d)*R,ml=moon&&moon.e&&moon.e[2]>0?moon.fr*Math.min(1,moon.e[2]*2.2):0,dd=C?C.d:0;
+  const so=hor(sol.v),L=norm(dd>.02?[so[0],so[1],Math.max(so[2],.03)]:ml>0?moon.e:[.3,.2,.9]),nn=rx?PQ.m.map((v,i)=>(v*.13+PQ.s[i]*.05)*S.tono):[0,0,0];
+  // luz directa y luz ambiente, de la noche al día
+  const LN=[150,163,192].map((v,i)=>v*(rx?.42:.36)*ml+(rx?PQ.r[i]*.3*S.tono:0)),AN0=[6,7,10].map((v,i)=>v+ml*[10,12,16][i]+nn[i]);let Ld=LN,Ad=AN0;if(C){const lu=C.n.map((v,i)=>Math.min(255,v*1.02+C.r[i]*C.f*.25)),am=C.n.map((v,i)=>v*.56+C.c[i]*.3+C.r[i]*C.f*.1);Ld=mez(LN,lu,dd);Ad=mez(AN0,am,dd)}
+  const z=cal.nub*(mv?.6:1),w=Math.max(80,Math.round(W/U*z)),h=Math.max(80,Math.round(H/U*z)),ms=GL('nub',nx,w,h,{lo:c.lo??c.b,mi:c.mi??0,hi:c.a,T:(now()/6e4*.045)%200,off:OF[0],of2:OF[1],of3:OF[2],H0:rx?1:1.35,H1:rx?2.35:2.15,ta:rx?12:8,fan:rx?.55:0,fr:(++nf*.61803)%1,mez:mv||nT0?0:.3,az:Math.PI/2-a,L,Lc:Ld.map(v=>v/255),Ac:Ad.map(v=>v/255),luzf:dd>.02?.8:rx?Math.max(ml,.25):ml});if(ms<0)return false;if(!mv)ajusta('nub',ms,34);nd=null}
+ g.save();g.globalCompositeOperation='source-over';g.globalAlpha=1;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(ncv,0,0,W,H);g.restore();g.globalCompositeOperation='lighter';return true}
+function nubes(t){const c=S.nub==='no'?null:S.nub==='real'?(lejos()?null:nub):{b:+S.nub/100,a:.2,v:25,d:270};if(!c||(c.b<.02&&c.a<.02))return;if(GL&&nubesGL(t,c))return;
  if(t-nT>(drag||S.vel||arr?90:700)){nT=t;const w=Math.max(60,Math.round(W/3.2/U)),h=Math.max(60,Math.round(H/3.2/U));if(ncv.width!==w||ncv.height!==h||!nd){ncv.width=w;ncv.height=h;nd=nx.createImageData(w,h)}
   const z=nd.data,s=now()/36e5*c.v,a=c.d*R,dx=s*Math.sin(a),dy=s*Math.cos(a),ml=moon&&moon.e&&moon.e[2]>0?moon.fr*Math.min(1,moon.e[2]*2):0;
   for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){const e=inv((x+.5)*W/w,(y+.5)*H/h);if(e[2]<.06){z[k+3]=0;continue}
@@ -519,7 +569,7 @@ function recibe(m){if(!m||typeof m!=='object'||!m.s||!Array.isArray(m.b))return;
 // con servidor propio: aviones, nubes, ubicación y mando con código
 let tA=0,tN=0,tU=0,es=null,sal='',post=0,pend=null;
 // las nubes las pide este aparato: el servicio limita por servidor y el del alojamiento gratuito es compartido
-const nubesDe=q=>fetch('https://api.open-meteo.com/v1/forecast?latitude='+S.lat.toFixed(2)+'&longitude='+S.lon.toFixed(2)+'&current=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m').then(x=>x.ok?x.json():Promise.reject()).then(({current:c})=>({total:c.cloud_cover,b:1-(1-c.cloud_cover_low/100)*(1-c.cloud_cover_mid/100),a:c.cloud_cover_high/100,v:Math.max(8,c.wind_speed_10m*1.5),d:c.wind_direction_10m})).catch(()=>fetch('/api/nubes'+q).then(x=>x.json()));
+const nubesDe=q=>fetch('https://api.open-meteo.com/v1/forecast?latitude='+S.lat.toFixed(2)+'&longitude='+S.lon.toFixed(2)+'&current=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m&hourly=wind_speed_850hPa,wind_direction_850hPa,wind_speed_600hPa,wind_direction_600hPa,wind_speed_300hPa,wind_direction_300hPa&forecast_hours=1').then(x=>x.ok?x.json():Promise.reject()).then(({current:c,hourly:h})=>({w:h&&[850,600,300].every(n=>isFinite(h['wind_speed_'+n+'hPa']?.[0]))?[850,600,300].map(n=>[h['wind_speed_'+n+'hPa'][0],h['wind_direction_'+n+'hPa'][0]]):null,total:c.cloud_cover,lo:c.cloud_cover_low/100,mi:c.cloud_cover_mid/100,b:1-(1-c.cloud_cover_low/100)*(1-c.cloud_cover_mid/100),a:c.cloud_cover_high/100,v:Math.max(8,c.wind_speed_10m*1.5),d:c.wind_direction_10m})).catch(()=>fetch('/api/nubes'+q).then(x=>x.json()));
 function datos(ya){if(!API||!listo)return;espacio();const n=Date.now(),q='?lat='+S.lat+'&lon='+S.lon,la=S.lat,lo=S.lon,mio=()=>la===S.lat&&lo===S.lon;
  if(S.avi&&(ya||n-tA>7500)){tA=n;fetch('/api/aviones'+q).then(x=>x.json()).then(x=>{if(!mio()||!Array.isArray(x.av))return;const T=Date.now(),old=new Map(AV.map(o=>[o.id,o])),kx=111.32*Math.cos(S.lat*R);
    AV=x.av.map(v=>{const o=old.get(v.id)||{k:'av',real:1,id:v.id,ph:parseInt(v.id,16)%97||1},p=o.ts?avion(o,T-t00):null;Object.assign(o,{n:v.n,m:v.m,mat:v.mat,anno:v.anno,vv:v.vv,alt:v.alt,v:v.v,tr:v.tr,ts:T-v.hace*1000,tc:T,e0:(v.lon-S.lon)*kx,n0:(v.lat-S.lat)*111.32,de:0,dn:0});if(p){const w=avion(o,T-t00);o.de=p[0]-w[0];o.dn=p[1]-w[1]}return o});

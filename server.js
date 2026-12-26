@@ -43,7 +43,7 @@ const aviones = (lat, lon) => recuerda(`a${lat},${lon}`, 6000, () => enTurno(asy
 const nubes = (lat, lon) => recuerda(`n${lat},${lon}`, 600000, async () => {
   const c = (await trae(`${METEO}?latitude=${lat}&longitude=${lon}&current=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m`)).current;
   const l = c.cloud_cover_low / 100, m = c.cloud_cover_mid / 100;
-  return { total: c.cloud_cover, b: 1 - (1 - l) * (1 - m), a: c.cloud_cover_high / 100, v: Math.max(8, c.wind_speed_10m * 1.5), d: c.wind_direction_10m };
+  return { total: c.cloud_cover, lo: l, mi: m, b: 1 - (1 - l) * (1 - m), a: c.cloud_cover_high / 100, v: Math.max(8, c.wind_speed_10m * 1.5), d: c.wind_direction_10m };
 });
 
 // NOAA publica una rejilla mundial [longitud 0-359, latitud, 0-100]; se mira a ambos lados de aquí; km positivo es hacia el polo
@@ -145,7 +145,7 @@ const json = (res, x, n = 200) => { res.writeHead(n, { 'content-type': 'applicat
 const servidor = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x'), p = u.pathname;
-    if (p === '/api/salud') return json(res, { ok: true, version: 8 });
+    if (p === '/api/salud') return json(res, { ok: true, version: 9 });
     if (p === '/api/aurora-max') return json(res, await auroraMax());
     if (p === '/api/naves') return json(res, await naves());
     if (p === '/api/sondas') return json(res, await sondas());
