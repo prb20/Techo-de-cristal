@@ -32,6 +32,7 @@ button[aria-pressed=true]{background:var(--on);color:#15130f;border-color:var(--
 #salir{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
 .limpio #top,.limpio #bar,.limpio #tie,.limpio #hoja,.techo #asa,.techo #mas,.techo #tie,.techo #top,.techo #bar,.techo #hoja{display:none}
 </style>
+<p id="avS" hidden>Pulsa el centro del mando para activar el sonido</p>
 <div id="top"><div><h1 id="lugar">Cargando el cielo…</h1><p id="hora"></p></div></div>
 <div id="tie"><div id="tb"><button id="tA" aria-label="Hacia atrás; cada toque, más rápido">◀◀</button><button id="tP">Ahora</button><button id="tD" aria-label="Hacia delante; cada toque, más rápido">▶▶</button></div>
 <canvas id="reg" tabindex="0" role="slider" aria-label="Línea del tiempo: arrastra para adelantar o atrasar la hora" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0"></canvas></div>
@@ -44,7 +45,7 @@ button[aria-pressed=true]{background:var(--on);color:#15130f;border-color:var(--
 #ini{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;padding:24px;background:#000;overflow-y:auto}
 #ini #rol{width:100%;max-width:400px;display:grid;gap:12px}#rol button{padding:14px 20px;border-radius:20px!important;text-align:left;font-size:20px;font-weight:600}#rol small{display:block;font-size:15px;font-weight:400;opacity:.75}.techo #rol{display:none!important}
 #ini form{width:100%;max-width:400px;display:grid;gap:12px}#ini h2{font-size:32px;line-height:1.1;margin:0;font-weight:600}#ini p{margin:0;color:var(--dim)}
-.ops{display:grid;gap:8px}.ops:empty{display:none}#ini .ops button,#hoja .ops button{text-align:left;border-radius:14px;min-height:52px;padding:8px 14px;line-height:1.3}.ops span{display:block;font-size:14px;color:var(--dim)}#ini input{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--sheet);padding:0 14px;font-size:18px}#ini button{min-height:52px;border-radius:26px}#ini .si{background:var(--on);color:#15130f;border-color:var(--on)}
+.mz{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.mz label{display:flex;align-items:center;gap:12px;min-height:44px;flex:1}.mz input[type=range]{width:42%}#avS{position:fixed;left:0;right:0;bottom:9%;text-align:center;font-size:20px;color:var(--dim);z-index:4;pointer-events:none}.ops{display:grid;gap:8px}.ops:empty{display:none}#ini .ops button,#hoja .ops button{text-align:left;border-radius:14px;min-height:52px;padding:8px 14px;line-height:1.3}.ops span{display:block;font-size:14px;color:var(--dim)}#ini input{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--sheet);padding:0 14px;font-size:18px}#ini button{min-height:52px;border-radius:26px}#ini .si{background:var(--on);color:#15130f;border-color:var(--on)}
 #ini hr{width:100%;border:0;border-top:1px solid var(--line);margin:12px 0 0}#err0{color:#ffb4a0}.techo #ini form{display:none}
 #esp canvas{position:static;width:240px;height:240px;margin:0 auto 20px;border-radius:8px}#esp #cod{color:var(--ink);font-size:40px;font-weight:600;margin-top:12px}
 #esp{display:none;color:var(--dim);font-size:22px;text-align:center}.techo #esp{display:block}
@@ -98,6 +99,13 @@ button[aria-pressed=true]{background:var(--on);color:#15130f;border-color:var(--
 <label class="f" for="fug"><span>Estrellas fugaces y cometas</span><input id="fug" type="checkbox"></label>
 <small id="fugT"></small>
 </details>
+<details name="aj"><summary>Sonido</summary>
+<small id="sonT" style="margin:0 0 8px"></small>
+<div class="r" id="sonM"></div>
+<div id="mzC" hidden><p class="et">Marca lo que quieras oír</p><div id="mzL"></div></div>
+<div id="sonC" hidden><label class="f" for="vol">Volumen<input id="vol" type="range" min="0" max="1" step="0.05"></label></div>
+<small id="sonD"></small>
+</details>
 <details name="aj"><summary>El cielo</summary>
 <label class="f" for="dia">Que amanezca y anochezca<input id="dia" type="checkbox"></label>
 <label class="f" for="dest">Titileo de las estrellas<input id="dest" type="range" min="0" max="1" step="0.05"></label>
@@ -117,14 +125,14 @@ button[aria-pressed=true]{background:var(--on);color:#15130f;border-color:var(--
 </details>
 <details name="aj"><summary>Compartir y créditos</summary>
 <div class="r"><claude-share></claude-share></div>
-<small>Datos: d3-celestial (Olaf Frohn, BSD) y Astronomy Engine (Don Cross, MIT). Distancias: HYG Database (astronexus, CC BY-SA).<span id="cred" hidden> Aviones: <a href="https://adsb.fi">adsb.fi</a>. Rutas: <a href="https://www.adsbdb.com">adsbdb</a>. Nubes y lugares: <a href="https://open-meteo.com">Open-Meteo</a> y <a href="https://www.geonames.org">GeoNames</a>. Auroras: <a href="https://www.swpc.noaa.gov">NOAA SWPC</a>. Estaciones y satélites: <a href="https://celestrak.org">CelesTrak</a>. Sondas: NASA/JPL Horizons. Cometas: Minor Planet Center. Sol: NASA/SDO.</span> Luna: NASA, sonda LRO.<span></span></small>
+<small>Datos: d3-celestial (Olaf Frohn, BSD) y Astronomy Engine (Don Cross, MIT). Distancias: HYG Database (astronexus, CC BY-SA).<span id="cred" hidden> Aviones: <a href="https://adsb.fi">adsb.fi</a>. Rutas: <a href="https://www.adsbdb.com">adsbdb</a>. Nubes y lugares: <a href="https://open-meteo.com">Open-Meteo</a> y <a href="https://www.geonames.org">GeoNames</a>. Auroras: <a href="https://www.swpc.noaa.gov">NOAA SWPC</a>. Estaciones y satélites: <a href="https://celestrak.org">CelesTrak</a>. Sondas: NASA/JPL Horizons. Cometas: Minor Planet Center. Climas: Köppen-Geiger (Rubel y otros, 2016). Sonidos: autores de Pixabay y dominio público, recopilados por Moodist y Blanket; lluvia de alex36917 y olas de Luftrum (Freesound, CC BY). Sol: NASA/SDO.</span> Luna: NASA, sonda LRO.<span></span></small>
 </details>
 </section>
 <script src="astronomy.js"></script><script src="qrcode.js"></script><script src="satellite.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),R=Math.PI/180,cv=$('c'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const S={lat:0,lon:0,n:'',lin:'tocar',ncon:'tocar',nes:'tocar',avd:'tocar',fov:100,giro:0,dh:0,dest:.4,via:.6,card:'movil',prof:.6,tono:.7,ver:8,avi:true,apa:'45',bri:1,nub:'no',vel:0,tv:0,look:'real',dia:true,aur:'real',pol:.65,mov:false,fug:true,es1:true,es2:true,naE:true,naS:true,naO:true};let API=false;
+const S={lat:0,lon:0,n:'',lin:'tocar',ncon:'tocar',nes:'tocar',avd:'tocar',fov:100,giro:0,dh:0,dest:.4,via:.6,card:'movil',prof:.6,tono:.7,ver:8,avi:true,apa:'45',bri:1,nub:'no',vel:0,tv:0,look:'real',dia:true,aur:'real',pol:.65,mov:false,fug:true,es1:true,es2:true,naE:true,naS:true,naO:true,son:'no',vol:.6,mz:{}};let API=false;
 try{const o=JSON.parse(localStorage.getItem('techo')||'{}');if(o.ver===7&&o.dest===.5)o.dest=.4;if(!(o.ver>=7))for(const k of['pol','prof','via','mov','card'])delete o[k];for(const k of['lin','ncon','nes','avd'])if(o[k]==='nunca')o[k]='tocar';if(o.nub!=='real')o.nub='no';if(o.aur!=='no')o.aur='real';for(const k of['hor','cielo','relax'])delete o[k];Object.assign(S,o,{ver:8})}catch(e){}
 S.dh=0;S.vel=0;let listo=false;
 const save=()=>{try{localStorage.setItem('techo',JSON.stringify(S))}catch(e){}};
@@ -534,6 +542,68 @@ function tiempo(t){const T=+now(),l=lejos();if(l&&t-tr>90){tr=t;rotulo()}
  for(let m=m0;;m+=9e5){const X=w/2+(m-T)/36e5*PH;if(X>w+30)break;const h=(m-off)%36e5===0;x.fillStyle=h?'#e9e4da':'#6f6a61';x.fillRect(X-.5,h?6:12,1,h?18:8);if(h)x.fillText(new Date(m).getHours()+':00',X,42)}
  const N=w/2+(Date.now()-T)/36e5*PH;x.fillStyle='#ff5a45';if(N>-4&&N<w+4&&l){x.beginPath();x.arc(N,15,4,0,7);x.fill()}x.fillStyle='#fff';x.fillRect(w/2-1,0,2,28);
  const b=S.vel?'Pausa':l?'Volver a ahora':'Ahora';if($('tP').textContent!==b){$('tP').textContent=b}k.setAttribute('aria-valuenow',dhA().toFixed(2));k.setAttribute('aria-valuetext',$('hora').textContent)}
+// ——— sonido: fondos grabados que se encadenan por trozos al azar y sonidos sueltos que nunca salen igual ———
+const FON={lluvia:'Lluvia',lona:'Lluvia en la tienda',hojas:'Lluvia en las hojas',mar:'Mar',lago:'Orilla de un lago',rio:'Río',cascada:'Cascada',hoguera:'Hoguera',grillos:'Grillos',viento:'Viento',arboles:'Árboles con viento',ventisca:'Ventisca',selva:'Selva',pajaros:'Pájaros',grave:'Fondo del espacio'},
+ SUE={buho:'Búhos',ranas:'Ranas',lobo:'Lobos lejanos',truenos:'Truenos lejanos',gaviotas:'Gaviotas',ballena:'Ballenas'},
+ TRO={"buho":[[0,1.4],[1.5,2.3]],"lobo":[[0,9.4],[9.5,8.5],[18.1,8.9],[27.1,8.3]],"ranas":[[0,1.4],[1.5,1.2],[2.8,1.1],[4,1],[5.1,1],[6.2,1.1],[7.4,2.2],[9.7,1.4],[11.2,1.1],[12.4,1.1],[13.6,1],[14.7,.9],[15.7,4.2],[20,1],[21.1,1.2]],"truenos":[[0,8],[8.1,9.5],[17.7,15]],"ballena":[[0,9.5],[9.6,11],[20.7,8.6]],"gaviotas":[[0,6],[6.1,7],[13.2,6],[19.3,7],[26.4,6],[32.5,6]],"carpintero":[[0,4],[4.1,4],[8.2,4],[12.3,3.6]],"cuervos":[[0,5],[5.1,4],[9.2,6],[15.3,5],[20.4,6]]},
+ CAD={buho:[14,70],lobo:[70,240],ranas:[1.5,9],truenos:[30,120],ballena:[9,38],gaviotas:[18,70],carpintero:[60,260],cuervos:[80,320]},FUER={buho:.5,lobo:.3,ranas:.32,truenos:.75,ballena:.5,gaviotas:.22,carpintero:.16,cuervos:.14};
+// grabaciones distintas de cada fondo, que se turnan, y cuánto cambia de carácter con los minutos
+const VAR={lluvia:['lluvia','lluvia2','lluvia','lluvia2','lluvia3'],lona:['lona','lona2'],hojas:['hojas'],mar:['mar','mar2','mar3'],lago:['lago'],rio:['rio','rio2','rio3'],cascada:['cascada'],hoguera:['hoguera','hoguera2','hoguera3'],grillos:['grillos','grillos2','grillos3'],viento:['viento','ventisca'],arboles:['arboles','viento'],ventisca:['ventisca','viento'],selva:['selva','selva2','selva3'],pajaros:['pajaros','pajaros2','pajaros3','pajaros4']},
+ CAM={mar:.55,viento:.7,arboles:.65,ventisca:.6,lluvia:.4,lona:.35,hojas:.4,pajaros:.75,grillos:.55,selva:.3,rio:.18,cascada:.12,hoguera:.35,lago:.45,grave:.3};
+const MEZ=[['lago','Acampada junto al lago',{hoguera:.6,lago:.6,grillos:.25,buho:.5}],['tienda','Tormenta en la tienda',{lona:.8,truenos:.7,arboles:.2}],['norte','Noche en Cantabria',{mar:.5,lluvia:.35,viento:.3}],['bosque','Bosque',{rio:.3,arboles:.45,buho:.6}],['jungla','Selva',{selva:.75,ranas:.4,hojas:.35}],['espacio','Espacio',{ballena:.6,grave:.7}],['cascada','Cascada',{cascada:.7,arboles:.25}],['rio','Río',{rio:.75,ranas:.25,arboles:.15}],['hayedo','Viento en los árboles',{arboles:.85,viento:.25}],['desierto','Noche en el desierto',{viento:.55,grillos:.12}],['sabana','Sabana africana',{grillos:.6,ranas:.25,viento:.2,truenos:.25}],['nieve','Refugio en la nieve',{ventisca:.5,hoguera:.55,lobo:.4}],['alba','Amanecer',{pajaros:.65,rio:.2,arboles:.15}]];
+let AX=null,mae=null,eco=null,BU={},VO={},clim=null,tie=null,tieT=0,sonT=0,sonE='',proxS={};
+const sinS=()=>S.son==='no'||!listo||(!techo&&mando);
+const azr=(a,b)=>a+Math.random()*(b-a);
+function abreS(){if(!AX){const X=self.AudioContext||self.webkitAudioContext;if(!X)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}AX=new X();mae=AX.createGain();mae.gain.value=0;const co=AX.createDynamicsCompressor();co.threshold.value=-14;co.ratio.value=4;mae.connect(co);co.connect(AX.destination);
+  eco=AX.createConvolver();const n=AX.sampleRate*3|0,b=AX.createBuffer(2,n,AX.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<n;i++){l+=((Math.random()*2-1)-l)*(.5-.42*i/n);d[i]=l*Math.pow(1-i/n,2.6)}}eco.buffer=b;const ge=AX.createGain();ge.gain.value=.5;eco.connect(ge);ge.connect(mae)}
+ if(AX.state!=='running')AX.resume().catch(()=>{})}
+const buf=n=>BU[n]||(BU[n]=fetch('sonido/'+n+'.mp3').then(x=>x.ok?x.arrayBuffer():Promise.reject()).then(b=>new Promise((o,k)=>AX.decodeAudioData(b,o,k))).catch(e=>{delete BU[n];throw e}));
+const pan=(p,d)=>{if(AX.createStereoPanner){const n=AX.createStereoPanner();n.pan.value=p;n.connect(d);return n}return d};
+// un fondo son dos hilos, uno a cada lado; cada hilo une trozos de duración, punto y tono distintos con fundidos largos
+function fondoS(n){const v={g:AX.createGain(),q:0,h:[0,0],vivo:1,src:new Set()};v.g.gain.value=0;v.g.connect(mae);if(n==='grave'){for(const[f,a,p]of[[55,.5,-.3],[82.6,.26,.4],[110.3,.16,-.5],[165,.05,.5],[41.2,.45,0]]){const o=AX.createOscillator(),g1=AX.createGain(),l=AX.createOscillator(),lg=AX.createGain();o.frequency.value=f;g1.gain.value=a*.07;l.frequency.value=azr(.012,.05);lg.gain.value=a*.05;l.connect(lg);lg.connect(g1.gain);o.connect(g1);g1.connect(pan(p,v.g));o.start();l.start();v.src.add(o);v.src.add(l)}return v}
+ v.f=AX.createBiquadFilter();v.f.type='lowpass';v.f.frequency.value=12e3;v.f.Q.value=.3;v.f.connect(v.g);v.lados=[pan(-.65,v.f),pan(.65,v.f)];v.bs=[];v.i=Math.random()*VAR[n].length|0;v.se=Math.random()*500;otra(n,v);return v}
+// en memoria, como mucho dos grabaciones por fondo; cada pocos minutos se cambia la más antigua por otra
+function otra(n,v){const k=VAR[n][v.i++%VAR[n].length];v.pr=AX.currentTime+(v.bs.length?azr(100,240):6);if(v.bs.some(b=>b.k===k))return;buf(k).then(b=>{if(VAR[n].length>2&&v.bs.length>1){const o=v.bs.shift();if(!Object.values(VO).some(w=>w!==v&&w.bs&&w.bs.some(b=>b.k===o.k)))delete BU[o.k]}v.bs.push({k,b})}).catch(()=>{v.pr=AX.currentTime+15})}
+function sigue(n,v){const t=AX.currentTime;if(t>v.pr)otra(n,v);if(!v.bs.length)return;for(let i=0;i<2;i++)while(v.h[i]<t+3){const B=v.bs[Math.random()*v.bs.length|0].b,D=B.duration,pr=!v.h[i],r=azr(.93,1.06),L=Math.min(D*.82,azr(16,44)),x=Math.min(6,L*.28),t0=pr?t+.05:v.h[i],s=AX.createBufferSource(),e=AX.createGain(),du=L/r;s.buffer=B;s.playbackRate.value=r;const cu=new Float32Array(24),cd=new Float32Array(24);for(let k=0;k<24;k++){cu[k]=Math.sin(k/23*Math.PI/2)*.7;cd[k]=Math.cos(k/23*Math.PI/2)*.7}
+  e.gain.value=0;e.gain.setValueCurveAtTime(cu,t0,x);e.gain.setValueCurveAtTime(cd,t0+du-x,x*.98);s.connect(e);e.connect(v.lados[i]);s.start(t0,azr(0,Math.max(0,D-L)),L);v.src.add(s);s.onended=()=>{v.src.delete(s);e.disconnect()};v.h[i]=t0+du-x}}
+// salida de un sonido suelto: distancia, lado y eco al azar
+const lejS=(vol,le)=>{const g=AX.createGain(),f=AX.createBiquadFilter(),e=AX.createGain();g.gain.value=vol*(1-.55*le);f.type='lowpass';f.frequency.value=9000*Math.pow(.13,le);f.connect(g);g.connect(pan(azr(-.85,.85),mae));e.gain.value=vol*(.12+.5*le);f.connect(e);e.connect(eco);setTimeout(()=>{g.disconnect();e.disconnect();f.disconnect()},4e4);return f};
+// búhos generados: autillo (una nota clara cada pocos segundos), cárabo (ululato tembloroso) y su reclamo corto
+function silbo(d,t,f0,f1,du,vol,tr){const o=AX.createOscillator(),o2=AX.createOscillator(),g=AX.createGain(),g2=AX.createGain();o.frequency.setValueAtTime(f0*.93,t);o.frequency.linearRampToValueAtTime(f0,t+du*.18);o.frequency.linearRampToValueAtTime(f1,t+du);o2.frequency.setValueAtTime(f0*2,t);o2.frequency.linearRampToValueAtTime(f1*2,t+du);g2.gain.value=.07;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.09,du*.3));if(tr){const l=AX.createOscillator(),lg=AX.createGain();l.frequency.value=azr(11,15);lg.gain.value=vol*.32;l.connect(lg);lg.connect(g.gain);l.start(t+du*.25);l.stop(t+du*.92)}g.gain.setValueAtTime(vol*.9,t+du*.7);g.gain.linearRampToValueAtTime(0,t+du);o.connect(g);o2.connect(g2);g2.connect(g);g.connect(d);o.start(t);o2.start(t);o.stop(t+du+.02);o2.stop(t+du+.02)}
+function buhoS(vol){const le=azr(.25,.95),d=lejS(vol,le),t=AX.currentTime+.1,q=Math.random();if(q<.34){const f=azr(1180,1340),n=azr(3,11)|0,p=azr(2.1,3.2);for(let i=0;i<n;i++)silbo(d,t+i*p*azr(.96,1.05),f*azr(.99,1.01),f*.93,.22,.34);return n*p}
+ if(q<.7){const f=azr(690,860);silbo(d,t,f*.96,f*.86,azr(.7,1),.42);const a=t+azr(2.2,4.2);if(Math.random()<.8)silbo(d,a,f*.93,f*.92,.12,.24);silbo(d,a+azr(.45,.8),f,f*.84,azr(1.1,1.7),.44,1);return 7}
+ if(q<.82){const f=azr(1150,1400);for(let i=0;i<(Math.random()<.5?1:2);i++){silbo(d,t+i*1.6,f,f*1.75,.16,.2);silbo(d,t+.2+i*1.6,f*1.5,f*1.2,.12,.16)}return 3}return 0}
+function sueltoS(n,v){if(n==='buho'){const r=buhoS(v*FUER.buho);if(r)return Promise.resolve(r)}return buf(n).then(b=>{const T=TRO[n];let i;do i=Math.random()*T.length|0;while(T.length>2&&i===proxS['u'+n]);proxS['u'+n]=i;const s=AX.createBufferSource(),r=n==='truenos'?azr(.62,.95):n==='ranas'?azr(.84,1.2):azr(.88,1.08);s.buffer=b;s.playbackRate.value=r;s.connect(lejS(v*FUER[n]*azr(.45,1),n==='truenos'?azr(.75,1):n==='lobo'?azr(.6,1):azr(.05,.85)));s.start(AX.currentTime+.05,T[i][0],T[i][1]);return T[i][1]/r})}
+// clima del lugar: mapa mundial de climas y cercanía al mar
+const BIO=['en mar abierto','selva','sabana','desierto','estepa','campo mediterráneo','bosque atlántico','bosque','bosque nórdico','tierras heladas'];
+let CM=null;const climaS=()=>{if(!CM)CM=imag('climas.png').then(i=>{const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const x=k.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);return(la,lo)=>{const v=x.getImageData(Math.min(i.width-1,Math.max(0,(lo+180)*6|0)),Math.min(i.height-1,Math.max(0,(90-la)*6|0)),1,1).data[0];return{b:v%10,c:v/10|0}}}).catch(()=>{CM=null;return()=>({b:7,c:0})});return CM};
+let sitS='';function sitioS(){const k=S.lat.toFixed(2)+','+S.lon.toFixed(2),n=Date.now();if(k===sitS&&n-tieT<6e5)return;if(k!==sitS){tie=null;clim=null}sitS=k;tieT=n;climaS().then(f=>{if(k===sitS){clim=f(S.lat,S.lon);textoS()}});
+ fetch('https://api.open-meteo.com/v1/forecast?latitude='+S.lat.toFixed(2)+'&longitude='+S.lon.toFixed(2)+'&current=temperature_2m,precipitation,snowfall,weather_code,wind_speed_10m').then(x=>x.ok?x.json():Promise.reject()).then(({current:c})=>{if(k===sitS){const w=c.weather_code;tie={T:c.temperature_2m,p:c.precipitation,n:c.snowfall>0||(w>=71&&w<=77)||w===85||w===86,t:w>=95,v:c.wind_speed_10m,ll:(w>=51&&w<=67)||(w>=80&&w<=82)||w>=95};textoS()}}).catch(()=>{if(k===sitS)tieT=n-54e4})}
+function autoS(){const m={};if(!clim)return m;const b=clim.b,c=clim.c,w=tie||{T:12,p:0,v:10},v=Math.min(1,w.v/45),no=sa<-6,al=sa>=-7&&sa<9,en=(...a)=>a.includes(b),p=(k,x)=>{if(x>.04)m[k]=Math.min(1,x)};
+ if((w.ll||w.p>.05)&&!w.n)p(b===1?'hojas':'lluvia',.4+.45*Math.min(1,w.p/3));if(w.t)p('truenos',.8);if(w.n)p('ventisca',.2+.6*v);else if(b===9)p('ventisca',.2+.6*v);
+ if(c>1)p('mar',(b?.42:.7)+.3*v);else if(c)p('mar',.14+.15*v);if(en(1,5,6,7,8))p('arboles',.1+.75*v-(b===1?.08:0));if(en(0,2,3,4))p('viento',.16+.7*v);else if(v>.5)p('viento',v*.5);
+ if(en(6,7)&&w.T>-3)p('rio',.24);if(b===8&&w.T>0)p('rio',.16);if(b===1)p('selva',.7);if(b===2&&w.ll)p('ranas',.4);
+ if(no&&w.T>11&&!en(0,9))p('grillos',en(2,4,5)?.5:b===3?.15:b===1?.2:.32);if(no&&w.T>9&&en(1,6,7))p('ranas',b===1?.45:w.ll?.4:.2);if(no&&en(5,6,7,8))p('buho',.5);if(no&&b===8)p('lobo',.35);
+ if(!no&&!en(0,9)&&w.T>2)p('pajaros',al?.6:b===3?.1:.32);if(!no&&c)p('gaviotas',.4);if(b===0)p('ballena',.4);return m}
+const mezS=()=>S.son==='auto'?autoS():S.son==='mia'?S.mz:(MEZ.find(m=>m[0]===S.son)||[0,0,{}])[2];
+const parecS=()=>{if(!clim)return null;const m=autoS();if(m.truenos)return'tienda';if(m.ventisca>.3)return'nieve';const b=clim.b;return b===0?'espacio':b===1?'jungla':b===2?'sabana':b===3||b===4?'desierto':b===8?'nieve':sa>-7&&sa<9?'alba':clim.c>1?'norte':b===5?'lago':'bosque'};
+function textoS(){const e=$('sonT');if(!e||$('hoja').hidden)return;const p=parecS(),lu=S.n||'este sitio';let t='';if(clim){t='En '+lu+': '+BIO[clim.b]+(clim.b&&clim.c?clim.c>1?', junto al mar':', con el mar cerca':'')+(tie?', '+num(tie.T)+' °C, '+(tie.t?'tormenta':tie.n?'nieve':tie.ll||tie.p>.05?'lluvia':'sin lluvia')+(tie.v>40?', viento fuerte':tie.v>18?', algo de viento':', poco viento'):'')+'.'}
+ if(S.son==='auto'){const m=Object.keys(autoS()).map(k=>(FON[k]||SUE[k]).toLowerCase());if(m.length)t+=' Suena: '+m.join(', ')+'.'}else if(p&&clim&&S.son!==p)t+=' Le pega: '+MEZ.find(m=>m[0]===p)[1]+'.';e.textContent=t;$('sonD').textContent=S.son==='no'?'':mando?'Suena en el proyector. Si no se oye, pulsa una vez el centro de su mando.':'Suena en este aparato. Con el proyector conectado, sonará allí.'}
+const apagS=()=>{const m=+S.apa;if(!m)return 0;const i=techo||sonT,o=((performance.now()-i)/6e4-m)/Math.min(8,m/3)+1;return Math.max(0,Math.min(1,o))};
+function latidoS(){if(!$('avS'))return;const pa=sinS();$('avS').hidden=!(techo&&!pa&&(!AX||AX.state!=='running'));if(pa){if(sonE){sonE='';if(mae)mae.gain.setTargetAtTime(0,AX.currentTime,.8);setTimeout(()=>{if(sinS()){for(const n in VO)quitaS(n);if(AX)AX.suspend?.()}},4e3)}return}
+ if(!AX||AX.state!=='running'){if(!techo&&AX)AX.resume().catch(()=>{});return}if(!sonE){sonT=performance.now()}sonE=S.son;sitioS();const m={...mezS()},t=AX.currentTime;mae.gain.setTargetAtTime(Math.pow(S.vol,1.6)*5.5*(1-apagS()),t,1.2);
+ for(const n in FON){const q=m[n]||0;if(q>0){const v=VO[n]||(VO[n]=fondoS(n));v.q=q;const w=t+(v.se||0),ca=CAM[n]*(rz(w/47)*.6+rz(w/171+9)*.9+rz(w/13+40)*.25-.85);v.g.gain.setTargetAtTime((q*q*1.1+q*.12)*Math.max(.06,1+ca*1.25),t,3);if(n!=='grave'){v.f.frequency.setTargetAtTime(Math.min(14e3,8500*Math.pow(2,ca*1.9)),t,4);sigue(n,v)}v.fin=0}else if(VO[n]){const v=VO[n];v.g.gain.setTargetAtTime(0,t,1.6);if(!v.fin)v.fin=t+8;else if(t>v.fin)quitaS(n)}}
+ if(m.pajaros)m.carpintero=m.cuervos=m.pajaros;for(const n of[...Object.keys(SUE),'carpintero','cuervos']){const q=m[n]||0;if(!q){proxS[n]=0;continue}const[a,b]=CAD[n],k=1.5-q;if(!proxS[n])proxS[n]=t+azr(1.5,Math.min(20,b*.5));else if(t>proxS[n]){proxS[n]=t+1e3;sueltoS(n,.35+.65*q).then(d=>{proxS[n]=AX.currentTime+d*(n==='ranas'?.4:1)+azr(a,a+(b-a)*k*Math.random()+.5)}).catch(()=>{proxS[n]=AX.currentTime+20})}}}
+function quitaS(n){const v=VO[n];if(!v)return;delete VO[n];for(const s of v.src)try{s.stop()}catch(e){}v.g.disconnect()}
+setInterval(latidoS,700);
+// controles
+function pintaS(){const p=parecS();$('sonM').innerHTML=[['no','Sin sonido'],['auto','Como suena allí'],...MEZ.map(m=>[m[0],m[1]]),['mia','Mi combinación']].map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${S.son===k}">${n}${k===p&&S.son!==k?' ★':''}</button>`).join('');$('sonC').hidden=S.son==='no';$('mzC').hidden=S.son!=='mia';
+ $('mzL').innerHTML=Object.entries({...FON,...SUE}).map(([k,n])=>`<div class="mz"><label><input type="checkbox" data-c="${k}"${S.mz[k]?' checked':''}>${n}</label><input type="range" min=".1" max="1" step=".05" data-v="${k}" value="${S.mz[k]||.5}" aria-label="Volumen de ${n}"${S.mz[k]?'':' hidden'}></div>`).join('');textoS()}
+$('sonM').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='mia'&&S.son!=='mia'&&!Object.keys(S.mz).length)S.mz={...mezS()};if(k==='mia'&&!Object.keys(S.mz).length)S.mz={lluvia:.5,buho:.5};S.son=k;if(k!=='no'&&(techo||!mando))abreS();sonT=performance.now();sitioS();pintaS();save();latidoS()};
+$('mzL').onchange=e=>{const c=e.target.dataset.c;if(!c)return;const m={...S.mz};if(e.target.checked)m[c]=.5;else delete m[c];S.mz=m;const r=$('mzL').querySelector(`[data-v="${c}"]`);r.hidden=!e.target.checked;r.value=.5;save();latidoS()};
+$('mzL').oninput=e=>{const c=e.target.dataset.v;if(!c)return;S.mz={...S.mz,[c]:+e.target.value};save();latidoS()};
+$('vol').value=S.vol;$('vol').oninput=e=>{S.vol=+e.target.value;save();latidoS()};
+for(const ev of['pointerdown','keydown','touchend'])addEventListener(ev,()=>{if(!sinS())abreS()},{passive:true});
 setInterval(rotulo,2e4);
 for(const i of['giro','dest','bri','tono']){$(i).value=S[i];$(i).oninput=e=>{S[i]=+e.target.value;dirty=true;rotulo();save()}}
 for(const i of['avi','dia','fug','es1','es2','naE','naS','naO']){$(i).checked=S[i];$(i).onchange=e=>{S[i]=e.target.checked;dirty=true;save()}}
@@ -541,7 +611,7 @@ $('aur').checked=S.aur==='real';$('aur').onchange=e=>{S.aur=e.target.checked?'re
 $('fug').addEventListener('change',()=>{if(S.fug)fugD=Date.now()+600;fugTx()});fugTx();$('bAur').onclick=()=>{$('aurT').textContent='Buscando…';fetch('/api/aurora-max').then(x=>x.json()).then(x=>{if(!isFinite(x.lat))throw 0;S.aur='real';$('aur').checked=true;ir(x.lat,x.lon,x.v<12?'la mejor aurora (hoy, débil)':'la mayor aurora de ahora');fija(0,0);hoja(false)}).catch(()=>{$('aurT').textContent='No llegan los datos de auroras. Prueba en un rato.'})};$('nub').checked=S.nub==='real';$('nub').onchange=e=>{S.nub=e.target.checked?'real':'no';nT=-1e9;datos(1);save()};
 $('card').checked=S.card!=='no';$('card').onchange=e=>{S.card=e.target.checked?'movil':'no';save()};
 $('apa').value=S.apa;$('apa').onchange=e=>{S.apa=e.target.value;save()};
-const hoja=o=>{if(o)pasos();$('hoja').hidden=!o;$('bAj').setAttribute('aria-expanded',o)};
+const hoja=o=>{if(o){pasos();sitioS();pintaS()}$('hoja').hidden=!o;$('bAj').setAttribute('aria-expanded',o)};
 $('bRol').onclick=cambia;
 $('bAj').onclick=()=>hoja($('hoja').hidden);$('cerrar').onclick=()=>hoja(false);
 let as=0,wl=null;const asoma=()=>{$('salir').hidden=false;clearTimeout(as);as=setTimeout(()=>$('salir').hidden=true,3000)};
@@ -554,7 +624,7 @@ function apagado(t){let o=0;if(techo){o=1-S.bri;if(+S.apa)o=Math.max(o,Math.min(
 let sala=null,ult='',tul=0;
 const llave=o=>o&&[o.k,o.k==='es'?o.i:o.k==='ds'||o.k==='nv'||o.k==='so'?o.id:o.n];
 const busca=k=>!Array.isArray(k)?null:k[0]==='es'?stars[k[1]]:k[0]==='ds'?dso.find(o=>o.id===k[1]):k[0]==='pl'?pl.find(o=>o.n===k[1]):k[0]==='av'?AV.find(o=>o.n===k[1]):k[0]==='nv'?NV.find(o=>o.id===k[1]):k[0]==='so'?SO.find(o=>o.id===k[1]):k[0]==='co'?CO.find(o=>o.n===k[1]):k[0]==='luna'?moon:k[0]==='sol'?sol:null;
-const CL=['lat','lon','n','lin','ncon','nes','avd','fov','giro','dh','dest','via','card','avi','apa','bri','nub','vel','tv','prof','tono','look','dia','aur','pol','fug','es1','es2','naE','naS','naO'];
+const CL=['lat','lon','n','lin','ncon','nes','avd','fov','giro','dh','dest','via','card','avi','apa','bri','nub','vel','tv','prof','tono','look','dia','aur','pol','fug','es1','es2','naE','naS','naO','son','vol','mz'];
 function envia(){if(!sala||techo||!listo)return;const n=performance.now();if(n-tul<80)return;const j=JSON.stringify({s:Object.fromEntries(CL.map(k=>[k,S[k]])),b:[f,r,u].map(v=>v.map(x=>+x.toFixed(5))),t0:t00,sel:sel&&[llave(sel.o),sel.p,Math.round(sel.t)],con:selC&&[selC.c.id,selC.p,Math.round(selC.t)]});if(j===ult)return;ult=j;tul=n;sala.presence({mando:JSON.parse(j)}).catch(()=>{})}
 let vs='',vc='',tvL=0;
 function recibe(m){if(!m||typeof m!=='object'||!m.s||!Array.isArray(m.b))return;const t=performance.now(),x=m.s,A={};

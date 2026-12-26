@@ -5,8 +5,8 @@ const ADSB = process.env.ADSB_URL || 'https://opendata.adsb.fi/api/v3';
 const RUTAS = process.env.RUTAS_URL || 'https://api.adsbdb.com/v0';
 const METEO = process.env.METEO_URL || 'https://api.open-meteo.com/v1/forecast';
 const AURORA = process.env.AURORA_URL || 'https://services.swpc.noaa.gov/json/ovation_aurora_latest.json';
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.csv': 'text/csv; charset=utf-8', '.jpg': 'image/jpeg' };
-const ARCHIVOS = new Set(['index.html', 'astronomy.js', 'qrcode.js', 'cielo.json', 'estrellas.csv', 'polvo.csv', 'satellite.min.js', 'luna.jpg', 'relieve.jpg']);
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.csv': 'text/csv; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg' };
+const ARCHIVOS = new Set(['index.html', 'astronomy.js', 'qrcode.js', 'cielo.json', 'estrellas.csv', 'polvo.csv', 'satellite.min.js', 'luna.jpg', 'relieve.jpg', 'climas.png', ...['lluvia', 'lluvia2', 'lluvia3', 'lona', 'lona2', 'hojas', 'mar', 'mar2', 'mar3', 'lago', 'rio', 'rio2', 'rio3', 'cascada', 'hoguera', 'hoguera2', 'hoguera3', 'grillos', 'grillos2', 'grillos3', 'viento', 'arboles', 'ventisca', 'selva', 'selva2', 'selva3', 'pajaros', 'pajaros2', 'pajaros3', 'pajaros4', 'buho', 'lobo', 'ranas', 'truenos', 'ballena', 'gaviotas', 'carpintero', 'cuervos'].map(n => 'sonido/' + n + '.mp3')]);
 
 // caché en memoria: no repite consultas y comparte las que están en curso
 const cache = new Map();
@@ -145,7 +145,7 @@ const json = (res, x, n = 200) => { res.writeHead(n, { 'content-type': 'applicat
 const servidor = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x'), p = u.pathname;
-    if (p === '/api/salud') return json(res, { ok: true, version: 9 });
+    if (p === '/api/salud') return json(res, { ok: true, version: 10 });
     if (p === '/api/aurora-max') return json(res, await auroraMax());
     if (p === '/api/naves') return json(res, await naves());
     if (p === '/api/sondas') return json(res, await sondas());
