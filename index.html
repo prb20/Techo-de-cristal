@@ -44,14 +44,14 @@ button[aria-pressed=true]{background:var(--on);color:#15130f;border-color:var(--
 #ini{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;padding:24px;background:#000;overflow-y:auto}
 #ini #rol{width:100%;max-width:400px;display:grid;gap:12px}#rol button{padding:14px 20px;border-radius:20px!important;text-align:left;font-size:20px;font-weight:600}#rol small{display:block;font-size:15px;font-weight:400;opacity:.75}.techo #rol{display:none!important}
 #ini form{width:100%;max-width:400px;display:grid;gap:12px}#ini h2{font-size:32px;line-height:1.1;margin:0;font-weight:600}#ini p{margin:0;color:var(--dim)}
-#ini input{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--sheet);padding:0 14px;font-size:18px}#ini button{min-height:52px;border-radius:26px}#ini .si{background:var(--on);color:#15130f;border-color:var(--on)}
+.ops{display:grid;gap:8px}.ops:empty{display:none}#ini .ops button,#hoja .ops button{text-align:left;border-radius:14px;min-height:52px;padding:8px 14px;line-height:1.3}.ops span{display:block;font-size:14px;color:var(--dim)}#ini input{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--sheet);padding:0 14px;font-size:18px}#ini button{min-height:52px;border-radius:26px}#ini .si{background:var(--on);color:#15130f;border-color:var(--on)}
 #ini hr{width:100%;border:0;border-top:1px solid var(--line);margin:12px 0 0}#err0{color:#ffb4a0}.techo #ini form{display:none}
 #esp canvas{position:static;width:240px;height:240px;margin:0 auto 20px;border-radius:8px}#esp #cod{color:var(--ink);font-size:40px;font-weight:600;margin-top:12px}
 #esp{display:none;color:var(--dim);font-size:22px;text-align:center}.techo #esp{display:block}
 </style>
 <div id="ini"><div id="rol" hidden><h2>¿Qué es esta pantalla?</h2><button type="button" id="rM" class="si">Mi móvil<small>Elijo el sitio y lo manejo todo</small></button><button type="button" id="rP">El proyector<small>Solo enseña el cielo</small></button></div>
-<form id="f0" hidden><h2>¿Qué cielo quieres ver?</h2><p>Pega las coordenadas como salen en Google Earth o Google Maps.</p>
-<input id="coord0" aria-label="Coordenadas: latitud, longitud" placeholder="Ejemplo: 40.417, -3.704" autocomplete="off"><p id="err0" role="alert" hidden></p>
+<form id="f0" hidden><h2>¿Qué cielo quieres ver?</h2><p id="f0T">Pega las coordenadas como salen en Google Earth o Google Maps.</p>
+<input id="coord0" aria-label="Coordenadas: latitud, longitud" placeholder="Ejemplo: 40.417, -3.704" autocomplete="off"><p id="err0" role="alert" hidden></p><div class="ops" id="op0"></div>
 <button type="button" id="gps0" hidden>Usar mi ubicación</button>
 <button class="si">Ver el cielo</button></form>
 <div id="esp"><canvas id="qr" hidden></canvas><p>Abre esta página en tu móvil, elige «Mi móvil» y di qué cielo quieres ver.</p><p id="cod" hidden></p></div></div>
@@ -70,9 +70,9 @@ button[aria-pressed=true]{background:var(--on);color:#15130f;border-color:var(--
 <div id="cab"><h2>Ajustes</h2><button id="cerrar">Cerrar</button></div>
 <details name="aj" open><summary>Lugar</summary>
 <form class="r" id="fL"><input id="coord" aria-label="Coordenadas: latitud, longitud" placeholder="40.417, -3.704" autocomplete="off"><button>Ver este cielo</button></form>
-<small id="err" role="alert"></small>
+<small id="err" role="alert"></small><div class="ops" id="op"></div>
 <div class="r"><button type="button" id="gps" hidden>Usar mi ubicación</button></div>
-<small>Vale pegarlas de Google Earth (43°24'24"N 3°39'47"O) o de Google Maps (43.407, -3.663).</small>
+<small><span id="fLT">Vale pegarlas</span> de Google Earth (43°24'24"N 3°39'47"O) o de Google Maps (43.407, -3.663).</small>
 </details>
 <details name="aj"><summary>El cielo</summary>
 <p class="et">Cuánto cielo cabe en la imagen</p><div class="r" id="vista"></div>
@@ -103,7 +103,7 @@ button[aria-pressed=true]{background:var(--on);color:#15130f;border-color:var(--
 </details>
 <details name="aj"><summary>Compartir y créditos</summary>
 <div class="r"><claude-share></claude-share></div>
-<small>Datos: d3-celestial (Olaf Frohn, BSD) y Astronomy Engine (Don Cross, MIT). Distancias: HYG Database (astronexus, CC BY-SA).<span id="cred" hidden> Aviones: <a href="https://adsb.fi">adsb.fi</a>. Rutas: <a href="https://www.adsbdb.com">adsbdb</a>. Nubes: <a href="https://open-meteo.com">Open-Meteo</a>. Auroras: <a href="https://www.swpc.noaa.gov">NOAA SWPC</a>.</span></small>
+<small>Datos: d3-celestial (Olaf Frohn, BSD) y Astronomy Engine (Don Cross, MIT). Distancias: HYG Database (astronexus, CC BY-SA).<span id="cred" hidden> Aviones: <a href="https://adsb.fi">adsb.fi</a>. Rutas: <a href="https://www.adsbdb.com">adsbdb</a>. Nubes y lugares: <a href="https://open-meteo.com">Open-Meteo</a> y <a href="https://www.geonames.org">GeoNames</a>. Auroras: <a href="https://www.swpc.noaa.gov">NOAA SWPC</a>.</span></small>
 </details>
 </section>
 <script src="astronomy.js"></script><script src="qrcode.js"></script>
@@ -112,7 +112,7 @@ button[aria-pressed=true]{background:var(--on);color:#15130f;border-color:var(--
 const $=i=>document.getElementById(i),R=Math.PI/180,cv=$('c'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const S={lat:0,lon:0,n:'',lin:'tocar',ncon:'tocar',nes:'tocar',avd:'tocar',fov:100,giro:0,dh:0,dest:.5,via:.6,card:'movil',prof:.6,tono:.7,ver:7,avi:true,apa:'45',bri:1,nub:'no',vel:0,tv:0,look:'real',dia:true,aur:'real',pol:.65,mov:false};let API=false;
 try{const o=JSON.parse(localStorage.getItem('techo')||'{}');if(o.ver!==7)for(const k of['pol','prof','via','mov','card'])delete o[k];for(const k of['lin','ncon','nes','avd'])if(o[k]==='nunca')o[k]='tocar';if(o.nub!=='real')o.nub='no';if(o.aur!=='no')o.aur='real';for(const k of['hor','cielo','relax'])delete o[k];Object.assign(S,o,{ver:7})}catch(e){}
-S.dh=0;S.vel=0;S.n='';let listo=false;
+S.dh=0;S.vel=0;let listo=false;
 const save=()=>{try{localStorage.setItem('techo',JSON.stringify(S))}catch(e){}};
 const MITO={Ori:'El cazador; persigue a las Pléyades',Tau:'El toro en que se convirtió Zeus',Gem:'Los gemelos Cástor y Pólux',UMa:'Calisto, convertida en osa',UMi:'Su última estrella marca el norte',Cas:'La reina vanidosa de Etiopía',And:'La princesa encadenada a la roca',Per:'El héroe que venció a Medusa',Leo:'El león de Nemea',CMa:'El perro grande de Orión',CMi:'El perro pequeño de Orión',Cyg:'El cisne, volando sobre la Vía Láctea',Lyr:'La lira de Orfeo',Aql:'El águila de Zeus',Peg:'El caballo alado',Her:'Hércules, arrodillado',Sco:'El escorpión que mató a Orión',Sgr:'El centauro arquero; hacia el centro de la galaxia',Vir:'La diosa de la cosecha',Boo:'El boyero que guía a la osa',Dra:'El dragón del jardín de las Hespérides',Aur:'El cochero, con la cabra Capella',Lyn:'Tan tenue que hace falta vista de lince',Cnc:'El cangrejo que mordió a Hércules',Hya:'La hidra, la constelación más grande',CrB:'La corona de Ariadna'};
 const TIPO={oc:'Cúmulo abierto',gc:'Cúmulo globular',snr:'Resto de supernova',s:'Galaxia espiral',e:'Galaxia elíptica',i:'Galaxia irregular',pn:'Nebulosa planetaria',rn:'Nebulosa de reflexión',sfr:'Nebulosa con estrellas naciendo',pos:'Grupo de estrellas'};
@@ -333,7 +333,7 @@ $('capas').innerHTML=CP.map(([i,n])=>`<label class="f" for="k-${i}">${n}<input i
 for(const[i]of CP){$('k-'+i).checked=S[i]==='siempre';$('k-'+i).onchange=e=>{S[i]=e.target.checked?'siempre':'tocar';sel=selC=null;save()}}
 const vistas=grupo('vista',[['Cerca',38],['Normal',100],['Entero',194]],l=>Math.abs(S.fov-l[1])<1,l=>{S.fov=l[1];cen();esc()});
 const visT=()=>{$('visT').textContent=S.fov<60?'Un trozo pequeño, al tamaño con que lo verías de verdad.':S.fov<150?'Buena parte del cielo que tienes encima. La mejor para el techo.':'De horizonte a horizonte, dentro de un círculo. Para orientarte.'};visT();$('vista').addEventListener('click',visT);
-function ir(a,b,n){nub=null;aur=null;if(API)AV=[];S.lat=a;S.lon=b;S.n='';listo=true;$('ini').hidden=true;$('coord').value=a+', '+b;$('err').textContent='';sel=selC=null;dirty='t';rotulo();save();datos(1)}
+function ir(a,b,n){nub=null;aur=null;if(API)AV=[];S.lat=a;S.lon=b;S.n=n||'';listo=true;$('ini').hidden=true;$('coord').value=n||a+', '+b;$('op').textContent=$('op0').textContent='';$('err').textContent='';sel=selC=null;dirty='t';rotulo();save();datos(1)}
 // admite decimales, grados-minutos y grados-minutos-segundos, con punto o coma y con N/S/E/O o signo
 const coords=s=>{s=s.trim().replace(/[−–]/g,'-').replace(/[’′´`]/g,"'").replace(/[”″“]|''/g,'"').replace(/º/g,'°');
  if(/^\d{1,2}\s*[C-X]\s+\d{5,}/i.test(s))return'utm';
@@ -343,14 +343,27 @@ const coords=s=>{s=s.trim().replace(/[−–]/g,'-').replace(/[’′´`]/g,"'")
  let a=f(0),b=f(1);const l=s.toUpperCase().replace(/LAT\w*|LON\w*/g,''),x=l.search(/[NS]/),y=l.search(/[EWO]/);
  if(x>=0&&y>=0&&y<x)[a,b]=[b,a];if(/S/.test(l))a=-Math.abs(a);if(/[WO]/.test(l))b=-Math.abs(b);
  return Math.abs(a)<=90&&Math.abs(b)<=180?[+a.toFixed(5),+b.toFixed(5)]:null};
-const lee=(s,mal)=>{const c=coords(s);if(c==='utm')return mal('Esas son coordenadas UTM. En Google Earth, cambia el formato a «Decimal» o «Grados, minutos, segundos» y vuelve a copiarlas.');
- if(!c)return mal('No entiendo esas coordenadas. Vale 43.407, -3.663 o 43°24\'24"N 3°39\'47"O');document.activeElement?.blur();ir(...c)};
-$('fL').onsubmit=e=>{e.preventDefault();lee($('coord').value,m=>$('err').textContent=m)};
-$('f0').onsubmit=e=>{e.preventDefault();lee($('coord0').value,m=>{$('err0').textContent=m;$('err0').hidden=false})};
+// nombres de ciudades y pueblos: base GeoNames a través de Open-Meteo
+const llano=t=>(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),corta=t=>(t||'').replace(/^(Comunidad Aut[oó]noma|Comunidad|Principado|Regi[oó]n|Provincia|Departamento|Estado) del? (la |las |los )?/i,'');
+const geo=async(n,c)=>{const x=await fetch('https://geocoding-api.open-meteo.com/v1/search?language=es&count='+(c?50:10)+'&name='+encodeURIComponent(n));if(!x.ok)throw 0;let L=(await x.json()).results||[];
+ if(c){const q=llano(c).split(/[\s,]+/).filter(w=>w.length>2);L=L.filter(o=>{const d=llano([o.country,o.admin1,o.admin2,o.admin3].join(' '));return q.every(w=>d.includes(w))})}
+ const P=L.filter(o=>/^PPL/.test(o.feature_code));return P.length?P:L};
+let nB=0;const buscaLugar=async(t,mal,op)=>{const yo=++nB;op.textContent='';mal('Buscando…');try{
+ const i=t.indexOf(','),w=t.split(/\s+/);let nom=i>0?t.slice(0,i).trim():t,L=await geo(nom,i>0?t.slice(i+1):'');
+ if(i<0)for(let k=1;k<=2&&!L.length&&w.length>k;k++){nom=w.slice(0,-k).join(' ');L=await geo(nom,w.slice(-k).join(' '))}
+ if(yo!==nB)return;if(!L.length)return mal('No encuentro «'+t+'». Revisa cómo se escribe o pega las coordenadas.');
+ const va=o=>{mal('');document.activeElement?.blur();ir(+o.latitude.toFixed(5),+o.longitude.toFixed(5),o.name)},E=L.filter(o=>llano(o.name)===llano(nom)).sort((a,b)=>(b.population||0)-(a.population||0));
+ if(E.length&&(E.length===1||(E[0].population||0)>20*(E[1].population||1)))return va(E[0]);
+ mal('Hay varios. ¿Cuál es?');for(const o of(E.length?E:L).slice(0,5)){const b=document.createElement('button'),d=document.createElement('span');b.type='button';b.textContent=o.name;d.textContent=[...new Set([o.admin3,corta(o.admin2),corta(o.admin1),o.country])].filter(z=>z&&z!==o.name).join(', ');b.append(d);b.onclick=()=>va(o);op.append(b)}
+ }catch(e){if(yo===nB)mal('No llega el buscador de lugares. Prueba otra vez o pega las coordenadas.')}};
+const lee=(s,mal,op)=>{s=s.trim().replace(/[.\s]+$/,'');if(S.n&&s===S.n)return ir(S.lat,S.lon,S.n);if(API&&!/\d/.test(s)&&/\p{L}{2}/u.test(s))return buscaLugar(s,mal,op);nB++;op.textContent='';const c=coords(s);if(c==='utm')return mal('Esas son coordenadas UTM. En Google Earth, cambia el formato a «Decimal» o «Grados, minutos, segundos» y vuelve a copiarlas.');
+ if(!c)return mal('No entiendo esas coordenadas. Vale '+(API?'el nombre de un pueblo, ':'')+'43.407, -3.663 o 43°24\'24"N 3°39\'47"O');document.activeElement?.blur();ir(...c)};
+$('fL').onsubmit=e=>{e.preventDefault();lee($('coord').value,m=>$('err').textContent=m,$('op'))};
+$('f0').onsubmit=e=>{e.preventDefault();lee($('coord0').value,m=>{$('err0').textContent=m;$('err0').hidden=!m},$('op0'))};
 const paso=r=>{$('rol').hidden=!!r;$('f0').hidden=r!=='movil'},rolG=()=>{try{return localStorage.getItem('techo-rol')||''}catch(e){return''}},rolP=r=>{try{r?localStorage.setItem('techo-rol',r):localStorage.removeItem('techo-rol')}catch(e){}};
 $('rM').onclick=()=>{rolP('movil');paso('movil')};$('rP').onclick=()=>{rolP('proyector');$('bTe').click()};
 const cambia=()=>{rolP('');hoja(false);$('ini').hidden=false;paso('')};
-if(S.lat||S.lon)$('coord0').value=S.lat+', '+S.lon;
+if(S.lat||S.lon)$('coord0').value=S.n||S.lat+', '+S.lon;
 function rotulo(){const t=now(),l=lejos();$('lugar').textContent='Cielo sobre '+(S.n||num(S.lat,3)+', '+num(S.lon,3));$('hora').textContent=t.toLocaleString('es-ES',l?{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}:{weekday:'long',hour:'2-digit',minute:'2-digit'})+(l?'':' · ahora')+(mando?' · mando del techo':'');$('conP').hidden=!mando;$('manT').textContent=mando?'Conectado. Lo que hagas en el móvil se ve en el techo.':API?'Para verlo en el techo, abre esta web en el proyector y escanea el código que aparece, o escríbelo aquí.':'Para verlo en el techo, abre esta misma página en el proyector y elige «El proyector». Se conectan solos y aquí aparecerán el brillo y el apagado.'}
 // línea del tiempo: se arrastra como la barra de un vídeo
 const VE=[1/3,1,3],PH=64;let tr=0;
@@ -424,7 +437,7 @@ const gps=mal=>{if(!navigator.geolocation)return mal('Este navegador no da la ub
 $('gps0').onclick=()=>gps(m=>{$('err0').textContent=m;$('err0').hidden=!m});$('gps').onclick=()=>gps(m=>$('err').textContent=m);
 $('fC').onsubmit=e=>{e.preventDefault();const c=$('codi').value.trim().toUpperCase();if(!/^[A-Z2-9]{4}$/.test(c)){$('codT').textContent='El código son 4 letras o números; sale en el proyector.';return}conecta(c);if(!listo)$('codT').textContent='Pon antes las coordenadas.'};
 const enClaude=!!self.claude?.use,mio=/^\/techo\/?$/.test(location.pathname)?'proyector':/[?&]sala=/.test(location.search)?'movil':rolG();if(mio==='movil')rolP('movil');paso(mio);if(mio==='proyector')$('bTe').click();
-if(!enClaude)fetch('/api/salud').then(x=>x.json()).then(x=>{if(!x.ok)return;API=true;AV=[];for(const i of['gps0','gps','fC','cred'])$(i).hidden=false;$('reales').hidden=$('tAN').hidden=false;$('aviN').hidden=true;
+if(!enClaude)fetch('/api/salud').then(x=>x.json()).then(x=>{if(!x.ok)return;API=true;$('f0T').textContent='Escribe una ciudad o un pueblo, o pega unas coordenadas.';$('fLT').textContent='Una ciudad, un pueblo o coordenadas';for(const i of['coord','coord0']){$(i).placeholder='Pueblo, ciudad o coordenadas';$(i).setAttribute('aria-label','Pueblo, ciudad o coordenadas')}AV=[];for(const i of['gps0','gps','fC','cred'])$(i).hidden=false;$('reales').hidden=$('tAN').hidden=false;$('aviN').hidden=true;
  const esT=/^\/techo\/?$/.test(location.pathname);if(esT&&!techo)$('bTe').click();const c=esT?'':(new URLSearchParams(location.search).get('sala')||lee1('techo-mando')).toUpperCase();if(/^[A-Z2-9]{4}$/.test(c)){conecta(c);$('codi').value=c}if(techo)codigo();datos(1)}).catch(()=>{});
 
 setInterval(()=>{if(API&&sala&&!techo&&listo){ult=''}},15e3);
