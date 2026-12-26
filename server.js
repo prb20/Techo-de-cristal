@@ -199,7 +199,7 @@ const json = (res, x, n = 200) => { res.writeHead(n, { 'content-type': 'applicat
 const servidor = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x'), p = u.pathname;
-    if (p === '/api/salud') return json(res, { ok: true, version: 18 });
+    if (p === '/api/salud') return json(res, { ok: true, version: 19 });
     if (p === '/api/aurora-max') return json(res, await auroraMax());
     if (p === '/api/naves') return json(res, await naves());
     if (p === '/api/sondas') return json(res, await sondas());
