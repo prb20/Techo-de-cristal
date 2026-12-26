@@ -59,6 +59,17 @@ const aurora = async (lat, lon) => {
   }
   return { f: +f.toFixed(3), km, s };
 };
+// la casilla con más aurora entre las que están a oscuras
+const auroraMax = async () => {
+  const d = new Date(), n = (d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5, g = Math.PI / 180, de = -23.44 * Math.cos((n + 10) / 365.25 * 2 * Math.PI) * g, h = d.getUTCHours() + d.getUTCMinutes() / 60;
+  let b = null;
+  for (const [k, v] of await rejilla()) {
+    const lo = Math.round(k / 1000), la = k - lo * 1000; if (Math.abs(la) > 80 || (b && v <= b.v)) continue;
+    const a = Math.sin(la * g) * Math.sin(de) + Math.cos(la * g) * Math.cos(de) * Math.cos(((h - 12) * 15 + lo) * g);
+    if (a < -0.21) b = { lat: la, lon: lo > 180 ? lo - 360 : lo, v };
+  }
+  return b || {};
+};
 const intenta = async url => { try { return (await trae(url)).response || {}; } catch (e) { if (e.estado === 404 || e.estado === 400) return {}; throw e; } };
 const vuelo = (v, id) => recuerda(`v${v},${id}`, 3 * 3600e3, async () => {
   const [r, a] = await Promise.all([v ? intenta(`${RUTAS}/callsign/${v}`) : {}, id ? intenta(`${RUTAS}/aircraft/${id}`) : {}]);
@@ -70,6 +81,8 @@ const vuelo = (v, id) => recuerda(`v${v},${id}`, 3 * 3600e3, async () => {
 
 // ——— espacio ———
 const TLE = process.env.TLE_URL || 'https://celestrak.org/NORAD/elements/gp.php';
+const TLE2 = process.env.TLE2_URL || 'https://tle.ivanstanojevic.me/api/tle';
+const epoca = l => Date.UTC(2000 + +l.slice(18, 20), 0, 1) + (+l.slice(20, 32) - 1) * 24 * H;
 const JPL = process.env.JPL_URL || 'https://ssd.jpl.nasa.gov/api/horizons.api';
 const COMETAS = process.env.COMETAS_URL || 'https://www.minorplanetcenter.net/iau/Ephemerides/Comets/Soft00Cmt.txt';
 const SOL = process.env.SOL_URL || 'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_HMIIC.jpg';
@@ -80,12 +93,17 @@ const grupos = new Map();
 const naves = () => recuerda('naves', 4 * H, async () => {
   for (const q of ['GROUP=stations', 'GROUP=visual', 'GROUP=science', 'GROUP=resource', 'CATNR=54743']) {
     try {
-      const l = (await trae(`${TLE}?${q}&FORMAT=tle`, 'text', 15000)).split(/\r?\n/).map(x => x.trimEnd()), o = [];
+      const l = (await trae(`${TLE}?${q}&FORMAT=tle`, 'text', 6000)).split(/\r?\n/).map(x => x.trimEnd()), o = [];
       for (let i = 0; i < l.length; i++) if (/^1 \d{5}/.test(l[i]) && /^2 /.test(l[i + 1] || '')) {
         const id = +l[i].slice(2, 7); if (SAT.has(id) || q === 'GROUP=visual') o.push([id, l[i], l[i + 1], (l[i - 1] || '').trim().slice(0, 30)]);
       }
       if (o.length) grupos.set(q, o); else throw new Error('sin órbitas');
-    } catch (e) { console.error('naves', q, e.message); }
+    } catch (e) { console.error('naves', q, e.message); if (e.name === 'TimeoutError' || e.name === 'TypeError') break; }
+  }
+  // si CelesTrak no responde a este servidor, copia de las órbitas en otro servicio (la de cada estación, a través de uno de sus módulos)
+  if (!grupos.has('GROUP=stations')) {
+    const o = (await Promise.allSettled([...SAT].map(id => trae(`${TLE2}/${{ 25544: 49044, 48274: 54216 }[id] || id}`).then(x => [id, x.line1, x.line2, ''])))).flatMap(x => x.value && Math.abs(Date.now() - epoca(x.value[1])) < 20 * 24 * H ? [x.value] : []);
+    if (o.length) grupos.set('otro', o);
   }
   const m = new Map(); for (const g of grupos.values()) for (const s of g) if (!m.has(s[0])) m.set(s[0], s);
   if (!m.size) throw new Error('sin órbitas'); return { n: [...m.values()] };
@@ -127,7 +145,8 @@ const json = (res, x, n = 200) => { res.writeHead(n, { 'content-type': 'applicat
 const servidor = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x'), p = u.pathname;
-    if (p === '/api/salud') return json(res, { ok: true, version: 6 });
+    if (p === '/api/salud') return json(res, { ok: true, version: 8 });
+    if (p === '/api/aurora-max') return json(res, await auroraMax());
     if (p === '/api/naves') return json(res, await naves());
     if (p === '/api/sondas') return json(res, await sondas());
     if (p === '/api/cometas') return json(res, await cometas());
