@@ -23,17 +23,19 @@ button[aria-pressed=true]{background:var(--on);color:#15130f;border-color:var(--
 <style>
 #top{position:fixed;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:start;gap:12px;pointer-events:none}
 #top{text-shadow:0 0 8px #000,0 1px 2px #000}#top h1{font-size:20px;line-height:1.15;margin:0;font-weight:600}#top p{margin:2px 0 0;color:var(--dim);font-size:14px}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
+#top>div{padding-right:56px}#bSon{position:fixed;top:calc(8px + env(safe-area-inset-top));right:12px;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;display:grid;place-items:center}#panS{position:fixed;top:calc(62px + env(safe-area-inset-top));right:12px;width:min(300px,calc(100vw - 24px));padding:14px;border-radius:18px;background:var(--sheet);border:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}#panS[hidden]{display:none}#panS input{width:100%;min-width:0}#elS{grid-column:1/-1}#ondas,.mudo #equis{display:inline}#equis,.mudo #ondas{display:none}#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
 #asa{position:fixed;left:50%;transform:translateX(-50%);bottom:env(safe-area-inset-bottom);width:120px;min-height:44px;background:none;border:0;display:grid;align-items:center;justify-items:center}#asa i{width:44px;height:4px;border-radius:2px;background:#fff;opacity:.28}
 #avi0{position:fixed;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom));text-align:center;margin:0;color:var(--dim);pointer-events:none;animation:ida 3.5s forwards}@keyframes ida{70%{opacity:1}100%{opacity:0}}
 #mas{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(190px + env(safe-area-inset-bottom));display:grid;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:var(--on);color:#15130f;text-decoration:none;white-space:nowrap}
 #tie{position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));max-width:640px;margin:auto}#tb{display:flex;justify-content:center;gap:8px;margin-bottom:6px}#tb button{min-width:64px}#tP{min-width:112px!important}
 #tie canvas{position:static;height:56px;width:100%;cursor:grab;-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
 #salir{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
-.limpio #top,.limpio #bar,.limpio #tie,.limpio #hoja,.techo #asa,.techo #mas,.techo #tie,.techo #top,.techo #bar,.techo #hoja{display:none}
+.limpio #bSon,.limpio #panS,.techo #bSon,.techo #panS,.limpio #top,.limpio #bar,.limpio #tie,.limpio #hoja,.techo #asa,.techo #mas,.techo #tie,.techo #top,.techo #bar,.techo #hoja{display:none}
 </style>
 <p id="avS" hidden>Pulsa el centro del mando para activar el sonido</p>
 <div id="top"><div><h1 id="lugar">Cargando el cielo…</h1><p id="hora"></p></div></div>
+<button id="bSon" aria-label="Sonido" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500Z"/><path id="ondas" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path id="equis" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+<div id="panS" role="group" aria-label="Sonido" hidden><button id="mut">Silenciar</button><input id="vol2" type="range" min="0" max="1" step="0.05" aria-label="Volumen"><button id="elS">Elegir sonido</button></div>
 <div id="tie"><div id="tb"><button id="tA" aria-label="Hacia atrás; cada toque, más rápido">◀◀</button><button id="tP">Ahora</button><button id="tD" aria-label="Hacia delante; cada toque, más rápido">▶▶</button></div>
 <canvas id="reg" tabindex="0" role="slider" aria-label="Línea del tiempo: arrastra para adelantar o atrasar la hora" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0"></canvas></div>
 <div id="bar"><button id="bReal">Realista</button><button id="bRe">Relajación</button><button id="bAj" aria-expanded="false">Ajustes</button></div>
@@ -132,7 +134,7 @@ button[aria-pressed=true]{background:var(--on);color:#15130f;border-color:var(--
 <script>
 {
 const $=i=>document.getElementById(i),R=Math.PI/180,cv=$('c'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const S={lat:0,lon:0,n:'',lin:'tocar',ncon:'tocar',nes:'tocar',avd:'tocar',fov:100,giro:0,dh:0,dest:.4,via:.6,card:'movil',prof:.6,tono:.7,ver:8,avi:true,apa:'45',bri:1,nub:'no',vel:0,tv:0,look:'real',dia:true,aur:'real',pol:.65,mov:false,fug:true,es1:true,es2:true,naE:true,naS:true,naO:true,son:'no',vol:.6,mz:{}};let API=false;
+const S={lat:0,lon:0,n:'',lin:'tocar',ncon:'tocar',nes:'tocar',avd:'tocar',fov:100,giro:0,dh:0,dest:.4,via:.6,card:'movil',prof:.6,tono:.7,ver:8,avi:true,apa:'45',bri:1,nub:'no',vel:0,tv:0,look:'real',dia:true,aur:'real',pol:.65,mov:false,fug:true,es1:true,es2:true,naE:true,naS:true,naO:true,son:'no',vol:.6,mz:{},mut:false};let API=false;
 try{const o=JSON.parse(localStorage.getItem('techo')||'{}');if(o.ver===7&&o.dest===.5)o.dest=.4;if(!(o.ver>=7))for(const k of['pol','prof','via','mov','card'])delete o[k];for(const k of['lin','ncon','nes','avd'])if(o[k]==='nunca')o[k]='tocar';if(o.nub!=='real')o.nub='no';if(o.aur!=='no')o.aur='real';for(const k of['hor','cielo','relax'])delete o[k];Object.assign(S,o,{ver:8})}catch(e){}
 S.dh=0;S.vel=0;let listo=false;
 const save=()=>{try{localStorage.setItem('techo',JSON.stringify(S))}catch(e){}};
@@ -591,7 +593,7 @@ function textoS(){const e=$('sonT');if(!e||$('hoja').hidden)return;const p=parec
  if(S.son==='auto'){const m=Object.keys(autoS()).map(k=>(FON[k]||SUE[k]).toLowerCase());if(m.length)t+=' Suena: '+m.join(', ')+'.'}else if(p&&clim&&S.son!==p)t+=' Le pega: '+MEZ.find(m=>m[0]===p)[1]+'.';e.textContent=t;$('sonD').textContent=S.son==='no'?'':mando?'Suena en el proyector. Si no se oye, pulsa una vez el centro de su mando.':'Suena en este aparato. Con el proyector conectado, sonará allí.'}
 const apagS=()=>{const m=+S.apa;if(!m)return 0;const i=techo||sonT,o=((performance.now()-i)/6e4-m)/Math.min(8,m/3)+1;return Math.max(0,Math.min(1,o))};
 function latidoS(){if(!$('avS'))return;const pa=sinS();$('avS').hidden=!(techo&&!pa&&(!AX||AX.state!=='running'));if(pa){if(sonE){sonE='';if(mae)mae.gain.setTargetAtTime(0,AX.currentTime,.8);setTimeout(()=>{if(sinS()){for(const n in VO)quitaS(n);if(AX)AX.suspend?.()}},4e3)}return}
- if(!AX||AX.state!=='running'){if(!techo&&AX)AX.resume().catch(()=>{});return}if(!sonE){sonT=performance.now()}sonE=S.son;sitioS();const m={...mezS()},t=AX.currentTime;mae.gain.setTargetAtTime(Math.pow(S.vol,1.6)*5.5*(1-apagS()),t,1.2);
+ if(!AX||AX.state!=='running'){if(!techo&&AX)AX.resume().catch(()=>{});return}if(!sonE){sonT=performance.now()}sonE=S.son;sitioS();const m={...mezS()},t=AX.currentTime;mae.gain.setTargetAtTime(S.mut?0:Math.pow(S.vol,1.6)*5.5*(1-apagS()),t,S.mut?.15:.5);
  for(const n in FON){const q=m[n]||0;if(q>0){const v=VO[n]||(VO[n]=fondoS(n));v.q=q;const w=t+(v.se||0),ca=CAM[n]*(rz(w/47)*.6+rz(w/171+9)*.9+rz(w/13+40)*.25-.85);v.g.gain.setTargetAtTime((q*q*1.1+q*.12)*Math.max(.06,1+ca*1.25),t,3);if(n!=='grave'){v.f.frequency.setTargetAtTime(Math.min(14e3,8500*Math.pow(2,ca*1.9)),t,4);sigue(n,v)}v.fin=0}else if(VO[n]){const v=VO[n];v.g.gain.setTargetAtTime(0,t,1.6);if(!v.fin)v.fin=t+8;else if(t>v.fin)quitaS(n)}}
  if(m.pajaros)m.carpintero=m.cuervos=m.pajaros;for(const n of[...Object.keys(SUE),'carpintero','cuervos']){const q=m[n]||0;if(!q){proxS[n]=0;continue}const[a,b]=CAD[n],k=1.5-q;if(!proxS[n])proxS[n]=t+azr(1.5,Math.min(20,b*.5));else if(t>proxS[n]){proxS[n]=t+1e3;sueltoS(n,.35+.65*q).then(d=>{proxS[n]=AX.currentTime+d*(n==='ranas'?.4:1)+azr(a,a+(b-a)*k*Math.random()+.5)}).catch(()=>{proxS[n]=AX.currentTime+20})}}}
 function quitaS(n){const v=VO[n];if(!v)return;delete VO[n];for(const s of v.src)try{s.stop()}catch(e){}v.g.disconnect()}
@@ -599,10 +601,14 @@ setInterval(latidoS,700);
 // controles
 function pintaS(){const p=parecS();$('sonM').innerHTML=[['no','Sin sonido'],['auto','Como suena allí'],...MEZ.map(m=>[m[0],m[1]]),['mia','Mi combinación']].map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${S.son===k}">${n}${k===p&&S.son!==k?' ★':''}</button>`).join('');$('sonC').hidden=S.son==='no';$('mzC').hidden=S.son!=='mia';
  $('mzL').innerHTML=Object.entries({...FON,...SUE}).map(([k,n])=>`<div class="mz"><label><input type="checkbox" data-c="${k}"${S.mz[k]?' checked':''}>${n}</label><input type="range" min=".1" max="1" step=".05" data-v="${k}" value="${S.mz[k]||.5}" aria-label="Volumen de ${n}"${S.mz[k]?'':' hidden'}></div>`).join('');textoS()}
-$('sonM').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='mia'&&S.son!=='mia'&&!Object.keys(S.mz).length)S.mz={...mezS()};if(k==='mia'&&!Object.keys(S.mz).length)S.mz={lluvia:.5,buho:.5};S.son=k;if(k!=='no'&&(techo||!mando))abreS();sonT=performance.now();sitioS();pintaS();save();latidoS()};
+$('sonM').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='mia'&&S.son!=='mia'&&!Object.keys(S.mz).length)S.mz={...mezS()};if(k==='mia'&&!Object.keys(S.mz).length)S.mz={lluvia:.5,buho:.5};S.son=k;S.mut=false;iconoS();if(k!=='no'&&(techo||!mando))abreS();sonT=performance.now();sitioS();pintaS();save();latidoS()};
 $('mzL').onchange=e=>{const c=e.target.dataset.c;if(!c)return;const m={...S.mz};if(e.target.checked)m[c]=.5;else delete m[c];S.mz=m;const r=$('mzL').querySelector(`[data-v="${c}"]`);r.hidden=!e.target.checked;r.value=.5;save();latidoS()};
 $('mzL').oninput=e=>{const c=e.target.dataset.v;if(!c)return;S.mz={...S.mz,[c]:+e.target.value};save();latidoS()};
-$('vol').value=S.vol;$('vol').oninput=e=>{S.vol=+e.target.value;save();latidoS()};
+const iconoS=()=>{const m=S.mut||S.son==='no'||!S.vol;$('bSon').className=m?'mudo':'';$('bSon').setAttribute('aria-label',m?'Sonido, apagado':'Sonido, encendido');$('mut').textContent=S.mut?'Quitar silencio':'Silenciar';$('mut').hidden=$('vol2').hidden=S.son==='no';$('vol').value=$('vol2').value=S.vol};
+$('vol').oninput=$('vol2').oninput=e=>{S.vol=+e.target.value;S.mut=false;iconoS();save();latidoS()};
+const panelS=o=>{$('panS').hidden=!o;$('bSon').setAttribute('aria-expanded',o);iconoS()};$('bSon').onclick=()=>panelS($('panS').hidden);cv.addEventListener('pointerdown',()=>panelS(false));
+$('mut').onclick=()=>{S.mut=!S.mut;iconoS();save();latidoS()};
+$('elS').onclick=()=>{panelS(false);hoja(true);const d=$('sonM').closest('details');for(const x of document.querySelectorAll('#hoja details'))x.open=x===d;d.scrollIntoView({block:'start'})};iconoS();
 for(const ev of['pointerdown','keydown','touchend'])addEventListener(ev,()=>{if(!sinS())abreS()},{passive:true});
 setInterval(rotulo,2e4);
 for(const i of['giro','dest','bri','tono']){$(i).value=S[i];$(i).oninput=e=>{S[i]=+e.target.value;dirty=true;rotulo();save()}}
@@ -624,7 +630,7 @@ function apagado(t){let o=0;if(techo){o=1-S.bri;if(+S.apa)o=Math.max(o,Math.min(
 let sala=null,ult='',tul=0;
 const llave=o=>o&&[o.k,o.k==='es'?o.i:o.k==='ds'||o.k==='nv'||o.k==='so'?o.id:o.n];
 const busca=k=>!Array.isArray(k)?null:k[0]==='es'?stars[k[1]]:k[0]==='ds'?dso.find(o=>o.id===k[1]):k[0]==='pl'?pl.find(o=>o.n===k[1]):k[0]==='av'?AV.find(o=>o.n===k[1]):k[0]==='nv'?NV.find(o=>o.id===k[1]):k[0]==='so'?SO.find(o=>o.id===k[1]):k[0]==='co'?CO.find(o=>o.n===k[1]):k[0]==='luna'?moon:k[0]==='sol'?sol:null;
-const CL=['lat','lon','n','lin','ncon','nes','avd','fov','giro','dh','dest','via','card','avi','apa','bri','nub','vel','tv','prof','tono','look','dia','aur','pol','fug','es1','es2','naE','naS','naO','son','vol','mz'];
+const CL=['lat','lon','n','lin','ncon','nes','avd','fov','giro','dh','dest','via','card','avi','apa','bri','nub','vel','tv','prof','tono','look','dia','aur','pol','fug','es1','es2','naE','naS','naO','son','vol','mz','mut'];
 function envia(){if(!sala||techo||!listo)return;const n=performance.now();if(n-tul<80)return;const j=JSON.stringify({s:Object.fromEntries(CL.map(k=>[k,S[k]])),b:[f,r,u].map(v=>v.map(x=>+x.toFixed(5))),t0:t00,sel:sel&&[llave(sel.o),sel.p,Math.round(sel.t)],con:selC&&[selC.c.id,selC.p,Math.round(selC.t)]});if(j===ult)return;ult=j;tul=n;sala.presence({mando:JSON.parse(j)}).catch(()=>{})}
 let vs='',vc='',tvL=0;
 function recibe(m){if(!m||typeof m!=='object'||!m.s||!Array.isArray(m.b))return;const t=performance.now(),x=m.s,A={};
